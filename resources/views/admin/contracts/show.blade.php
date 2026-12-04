@@ -463,6 +463,26 @@
             <a href="{{ route('admin.students.export', $contract) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-download"></i> Exportar</a>
             <button class="btn btn-sm btn-outline-light" type="button" onclick="document.getElementById('impForm').classList.toggle('d-none')"><i class="bi bi-upload"></i> Importar CSV</button>
             <button class="btn btn-sm btn-warning" type="button" onclick="document.getElementById('sizeForm').classList.toggle('d-none')"><i class="bi bi-rulers"></i> Formato de tallas</button>
+            <button class="btn btn-sm btn-success" type="button" onclick="document.getElementById('joinForm').classList.toggle('d-none')"><i class="bi bi-qr-code"></i> Registro por QR / enlace</button>
+        </div>
+    </div>
+
+    {{-- Auto-registro de alumnos: enlace + QR para enviarles --}}
+    @php $joinUrl = route('join.show', $contract->joinToken()); @endphp
+    <div id="joinForm" class="d-none mb-3 p-3" style="background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:8px">
+        <div class="fw-semibold mb-1"><i class="bi bi-qr-code"></i> Que los alumnos se registren solos</div>
+        <p class="small text-secondary mb-3">Comparte este enlace o el QR. Cada alumno entra, pone su <b>tarjeta de identidad y nombre</b>, y queda agregado al contrato automáticamente. (Tú luego tomas las medidas.)</p>
+        <div class="d-flex gap-3 flex-wrap align-items-center">
+            <div id="qrbox" style="background:#fff;padding:10px;border-radius:10px;width:150px;height:150px;display:grid;place-items:center"></div>
+            <div style="flex:1;min-width:240px">
+                <div class="small text-secondary mb-1">Enlace de registro</div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <input type="text" readonly value="{{ $joinUrl }}" id="joinLink" class="form-control form-control-sm" style="max-width:360px;font-family:monospace">
+                    <button type="button" class="btn btn-sm btn-outline-light" onclick="navigator.clipboard.writeText('{{ $joinUrl }}');this.innerHTML='<i class=\'bi bi-check2\'></i> Copiado'"><i class="bi bi-clipboard"></i> Copiar</button>
+                    <a class="btn btn-sm btn-success" target="_blank" href="https://wa.me/?text={{ urlencode('¡Hola! Regístrate para la chaqueta de la promoción: '.$joinUrl) }}"><i class="bi bi-whatsapp"></i> Compartir por WhatsApp</a>
+                </div>
+                <div class="small text-secondary mt-2">Imprime el QR y pégalo en el salón, o mándalo por el grupo del curso.</div>
+            </div>
         </div>
     </div>
     <div id="sizeForm" class="d-none mb-3 p-3" style="background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:8px">
@@ -631,4 +651,14 @@
         <button class="btn btn-primary"><i class="bi bi-send"></i> Enviar</button>
     </form>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+    (function(){
+        var box = document.getElementById('qrbox');
+        if (box && window.QRCode) {
+            new QRCode(box, { text: @json($joinUrl), width: 130, height: 130, colorDark:'#111', colorLight:'#fff' });
+        }
+    })();
+</script>
 @endsection
