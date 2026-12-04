@@ -634,7 +634,23 @@
         </table>
     </div>
     @endif
-    <form method="POST" action="{{ route('admin.contracts.signer.add', $contract) }}" class="row g-2 align-items-end">
+    @php $withParent = $contract->students->filter(fn($s)=>trim((string)$s->parent_name) !== ''); @endphp
+    @if($withParent->count())
+        <div class="mb-2" style="max-width:520px">
+            <label class="form-label small"><i class="bi bi-person-badge"></i> Usar el acudiente de un alumno registrado</label>
+            <select class="form-select form-select-sm" onchange="fillParent(this)">
+                <option value="">— Elegir alumno para traer su acudiente —</option>
+                @foreach($withParent as $s)
+                    <option value="{{ e($s->parent_name) }}|{{ e($s->parent_phone) }}">{{ $s->name }} → {{ $s->parent_name }}@if($s->parent_phone) · {{ $s->parent_phone }}@endif</option>
+                @endforeach
+            </select>
+            <div class="small text-secondary mt-1">Rellena el nombre y WhatsApp abajo; completa la cédula y agrégalo como firmante.</div>
+        </div>
+        <script>
+        function fillParent(sel){ if(!sel.value) return; var p=sel.value.split('|'); var f=document.getElementById('signerForm'); f.querySelector('[name=name]').value=p[0]||''; if(p[1]) f.querySelector('[name=phone]').value=p[1]; f.querySelector('[name=document]').focus(); }
+        </script>
+    @endif
+    <form method="POST" action="{{ route('admin.contracts.signer.add', $contract) }}" class="row g-2 align-items-end" id="signerForm">
         @csrf
         <div class="col-md-4"><label class="form-label small">Nombre del acudiente *</label><input type="text" name="name" class="form-control form-control-sm" required></div>
         <div class="col-md-3"><label class="form-label small">Cédula</label><input type="text" name="document" class="form-control form-control-sm" placeholder="1.234.567.890"></div>

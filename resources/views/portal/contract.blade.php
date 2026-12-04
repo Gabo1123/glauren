@@ -285,6 +285,31 @@
     new QRCode(document.getElementById('qrbox'), { text: @json($joinUrl), width: 146, height: 146, colorDark:'#0d0d0f', colorLight:'#ffffff' });
 </script>
 
+{{-- Mensaje listo para enviar a los estudiantes --}}
+@php
+    $segUrl = route('seguimiento');
+    $stuMsg = "🎓 ¡Hola promoción {$contract->year} de {$school->name}!\n"
+        ."Ya puedes seguir tu chaqueta de prom en línea 🧥\n\n"
+        ."👉 Entra aquí: {$segUrl}\n"
+        ."Ingresa con tu número de documento y podrás:\n"
+        ."• Ver en qué va tu pedido (producción y entrega)\n"
+        ."• Registrar tu pago: primer 50% y pago final, y subir tu comprobante\n"
+        ."• Pagar fácil con el QR de Bancolombia (Bre-B)\n"
+        ."• Ver el diseño aprobado y el modelo 3D de tu prenda\n"
+        ."• Dejar tu WhatsApp para recibir avisos del pedido\n\n"
+        ."¡Mantén tu pago al día para no frenar la entrega! 💛";
+@endphp
+<section style="background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r);padding:26px;margin-bottom:22px">
+    <h2 style="font-family:var(--g-font-display);text-transform:uppercase;font-size:16px;letter-spacing:.05em;margin:0 0 8px">💬 Mensaje para tus estudiantes</h2>
+    <p style="color:var(--g-muted);font-size:13px;margin:0 0 14px">Copia este mensaje y compártelo con tu curso. Les dice <b>dónde entrar</b> y <b>qué pueden hacer</b> (seguir el pedido, pagar y subir comprobante).</p>
+    <textarea id="stuMsg" readonly rows="12" style="width:100%;background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:var(--g-r-sm);color:var(--g-bone);padding:14px;font-size:13.5px;line-height:1.6;resize:vertical">{{ $stuMsg }}</textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button onclick="var t=document.getElementById('stuMsg');t.select();navigator.clipboard.writeText(t.value);this.innerHTML='✓ Mensaje copiado'" style="background:var(--g-gold);color:#1a1405;border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:13px"><i class="bi bi-clipboard"></i> Copiar mensaje</button>
+        <a href="https://wa.me/?text={{ rawurlencode($stuMsg) }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#04240f;text-decoration:none;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px"><i class="bi bi-whatsapp"></i> Compartir por WhatsApp</a>
+        <a href="{{ $segUrl }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:var(--g-surface-2);border:1px solid var(--g-line);color:var(--g-bone);text-decoration:none;font-size:13px;padding:10px 18px;border-radius:8px"><i class="bi bi-box-arrow-up-right"></i> Abrir la página del estudiante</a>
+    </div>
+</section>
+
 {{-- Alumnos --}}
 @php $signed = $contract->isSigned(); @endphp
 <section style="background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r);padding:26px;scroll-margin-top:20px">
