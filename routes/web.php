@@ -291,6 +291,7 @@ Route::prefix('gtorres')->name('admin.')->group(function () {
         Route::put('contratos/{contract}/materiales', [ContractController::class, 'saveMaterials'])->name('contracts.materials');
         Route::get('contratos/{contract}/contrato', [ContractController::class, 'contract'])->name('contracts.contract');
         Route::put('contratos/{contract}/contrato', [ContractController::class, 'saveTerms'])->name('contracts.terms');
+        Route::post('contratos/{contract}/contrato/restaurar', [ContractController::class, 'resetTerms'])->name('contracts.terms.reset');
         Route::post('contratos/{contract}/enviar', [ContractController::class, 'send'])->name('contracts.send');
         Route::post('contratos/{contract}/fotos', [ContractPhotoController::class, 'store'])->name('contracts.photos.store');
         Route::delete('contratos/{contract}/fotos/{photo}', [ContractPhotoController::class, 'destroy'])->name('contracts.photos.destroy');

@@ -276,6 +276,15 @@ class ContractController extends Controller
         return back()->with('ok', 'Contrato guardado.');
     }
 
+    /** Regenera el texto del contrato desde la plantilla base (21 cláusulas) con los datos actuales. */
+    public function resetTerms(Contract $contract)
+    {
+        $contract->load('school', 'signers');
+        $contract->update(['terms' => $this->defaultTerms($contract)]);
+
+        return back()->with('ok', 'Contrato regenerado desde la plantilla base. Revisa los campos resaltados por completar.');
+    }
+
     /** Deja el contrato listo para firmar y genera el enlace único */
     public function send(Contract $contract)
     {
@@ -295,49 +304,131 @@ class ContractController extends Controller
     /** Borrador del contrato con la plantilla de Glauren + datos del contrato */
     private function defaultTerms(Contract $c): string
     {
-        $colegio = e($c->school?->name ?? '________');
-        $anio = $c->year ?: date('Y');
-        $numero = e($c->code);
-        $valor = $c->price_per_unit ? '$'.number_format((float) $c->price_per_unit, 0, ',', '.') : '$________';
+        $S = fn ($k, $d) => \App\Modules\Chaquetas\Models\Setting::get($k, $d);
+        $money = fn ($v) => $v ? '$'.number_format((float) $v, 0, ',', '.').' pesos colombianos' : null;
+
+        $colegio = e($c->school?->name ?? '[EDITA: colegio]');
+        $anio    = $c->year ?: date('Y');
+        $numero  = e($c->code);
+        $fecha   = \Carbon\Carbon::now()->locale('es')->isoFormat('dddd, D [de] MMMM [de] YYYY');
+
+        // Contratista (editable desde Configuración)
+        $cNombre = e($S('contratista_nombre', 'Nancy Lorena Gómez Muñoz'));
+        $cNit    = e($S('contratista_nit', '1.033.779.133-6'));
+        $cCuenta = e($S('contratista_cuenta', 'Bancolombia – Ahorros N.º 91201212184 a nombre de Lorena Gómez Muñoz, CC 1.033.779.133'));
+        $cDir    = e($S('contact_address', 'Calle 29 sur #12H-92, Bogotá'));
+        $cMail   = e($S('contact_email', 'glaurenz@chaquetasdeprom.com'));
+
+        // Valores
+        $valorCombo = $money($c->combo_value ?: $c->price_per_unit) ?: '[EDITA: valor del combo]';
+        $valorTotal = $money($c->contract_total) ?: '[EDITA: valor total en números]';
+        $valorLetras = $c->total_words ? e($c->total_words) : '[EDITA: valor total en letras]';
+        $objeto = $c->objeto ? e($c->objeto) : 'Diseño y confección de [EDITA: cantidad] chaquetas y [EDITA: cantidad] busos para el grado once del Colegio '.$colegio.'.';
+
+        // Especificaciones de las prendas (cláusula quinta)
+        if ($c->product_details) {
+            $especificaciones = nl2br(e($c->product_details));
+        } else {
+            $especificaciones = '<b>CHAQUETA</b><br>Estilo: [EDITA: estilo] en tela [EDITA: tela]<br>Tela contorno: [EDITA: color]<br>Mangas: [EDITA: color]<br>Bordados — Frente: [EDITA], Manga derecha: [EDITA: logo], Espalda: [EDITA: número y nombre]<br>Bolsillos: [EDITA]<br>Pretina y puños: [EDITA: material y líneas]<br>Cremallera: [EDITA: marca]<br><br>'
+                .'<b>BUSO</b><br>Estilo: [EDITA: estilo] en tela [EDITA: tela]<br>Tela contorno: [EDITA: color]<br>Mangas: [EDITA: color]<br>Bordados — Frente: [EDITA], Espalda: [EDITA], Manga derecha: [EDITA: logo]<br>Pretina y puños: del mismo material del contorno.';
+        }
+
+        // Contratantes (acudientes firmantes)
+        $contratantes = '';
+        $firmasC = '';
+        if ($c->signers->count()) {
+            foreach ($c->signers as $s) {
+                $doc = $s->signed_document ? e($s->signed_document) : '[EDITA: cédula]';
+                $contratantes .= '<p>Yo <b>'.e($s->name).'</b> con cédula '.$doc.' de [EDITA: ciudad] en representación del Grado 11 para la promoción '.$anio.' del Colegio '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
+                $firmasC .= '<p style="margin-top:34px">_________________________________<br>Nombre: '.e($s->name).' &nbsp;&nbsp; CC: '.$doc.' de [EDITA: ciudad]</p>';
+            }
+        } else {
+            $contratantes = '<p>Yo <b>[EDITA: nombre del acudiente]</b> con cédula [EDITA: cédula] de [EDITA: ciudad] en representación del Grado 11 para la promoción '.$anio.' del Colegio '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
+            $firmasC = '<p style="margin-top:34px">_________________________________<br>Nombre: [EDITA: nombre del acudiente] &nbsp;&nbsp; CC: [EDITA: cédula]</p>';
+        }
 
         return <<<HTML
 <h3>CONTRATO DE PRESTACIÓN DE SERVICIOS N.º {$numero}</h3>
-<p>Entre los suscritos a saber: por una parte, <b>Nancy Lorena Gómez Muñoz</b>, mayor de edad, vecina y residente en Bogotá, identificada con cédula de ciudadanía N.º <b>1.033.779.133-6</b>, quien actúa a nombre propio como comerciante (G'Lauren) y para todos los efectos se llamará <b>EL CONTRATISTA</b>; y por la otra, el/los representante(s) del <b>Grado 11 – Promoción {$anio}</b> del <b>Colegio {$colegio}</b>, quien(es) para todos los efectos se llamará(n) <b>EL CONTRATANTE</b>. Acuerdan suscribir el presente contrato:</p>
+<p style="text-align:center"><b>CONTRATISTA: {$cNombre}</b><br>NIT {$cNit}<br>{$fecha}</p>
 
-<h4>CLÁUSULA PRIMERA — OBJETO</h4>
-<p>Diseño y confección de [EDITA: cantidad] chaquetas y [EDITA: cantidad] busos para el grado once del Colegio {$colegio}.</p>
+<p>Entre los suscritos a saber, por una parte:</p>
+{$contratantes}
+<p><b>{$cNombre}</b>, mayor de edad, vecino y residente en la ciudad de Bogotá, identificado con la cédula de ciudadanía número <b>{$cNit}</b> de Bogotá, quien actúa a nombre propio como comerciante (G'Lauren), y para todos los efectos del presente contrato se llamará <b>EL CONTRATISTA</b>.</p>
+<p>Acuerdan con la cordialidad y transparencia que ha caracterizado las relaciones entre las partes y dentro de los lineamientos de ley, suscribir el presente <b>CONTRATO DE PRESTACIÓN DE SERVICIOS</b>.</p>
+
+<h4>CLÁUSULA PRIMERA — OBJETO DEL CONTRATO</h4>
+<p>{$objeto}</p>
 
 <h4>CLÁUSULA SEGUNDA — VALOR</h4>
-<p>Valor por unidad (combo): <b>{$valor}</b>. Valor total del contrato: [EDITA: valor total en números y letras].</p>
+<p>VALOR COMBO: <b>{$valorCombo}</b><br>VALOR DEL CONTRATO: <b>{$valorTotal}</b> ({$valorLetras}).</p>
 
-<h4>CLÁUSULA TERCERA — FORMA DE PAGO</h4>
-<p>50% al inicio y firma del contrato, y el 50% restante un (1) día antes de la entrega formal. Pago a cuenta de ahorros Bancolombia N.º 91201212184 a nombre de Lorena Gómez Muñoz, CC 1.033.779.133.</p>
+<h4>CLÁUSULA TERCERA — PERIODICIDAD DE PAGO</h4>
+<p>50% al inicio y firma del contrato, y el otro 50% un (1) día antes de la entrega formal.</p>
 
-<h4>CLÁUSULA CUARTA — DURACIÓN</h4>
-<p>Treinta y cinco (35) días hábiles a partir de la firma, la consignación del primer 50% y la entrega de diseños y nombres de los bordados.</p>
+<h4>CLÁUSULA CUARTA — DURACIÓN DEL CONTRATO</h4>
+<p>Treinta y cinco (35) días hábiles, a partir de la fecha de la firma de este documento, la consignación del primer 50% y la entrega de los diseños y nombres de los bordados.</p>
 
-<h4>CLÁUSULA QUINTA — ESPECIFICACIONES DE LAS PRENDAS</h4>
-<p><b>Chaqueta:</b> tela [EDITA], contorno [EDITA color], mangas [EDITA color]; bordados: frente, manga derecha (logo), espalda (número y nombre); bolsillos; <b>pretina y puños</b> [EDITA: material y líneas]; cremallera [EDITA marca].<br>
-<b>Buso:</b> tela [EDITA], contorno [EDITA], mangas [EDITA]; bordados frente y espalda; pretina y puños del mismo material del contorno.</p>
-<p><b>Garantía:</b> cubre exclusivamente defectos de fábrica en broches, cremalleras y costuras durante el año escolar. No cubre el material (adquirido de terceros), mal uso, lavado inadecuado, desgaste o motas.</p>
+<h4>CLÁUSULA QUINTA — OBLIGACIONES DEL CONTRATISTA</h4>
+<p>El Contratista se obliga a la creación de las prendas de prom con las siguientes características:</p>
+<p>{$especificaciones}</p>
+<p><b>Garantía para las prendas:</b> cubre exclusivamente defectos de fábrica relacionados con broches, cremalleras y costuras durante el año escolar. No se otorgará garantía por el material (adquirido de terceros), daños causados a este, mal uso, lavado inadecuado, desgaste del material, motas o roce con otras prendas o maletas.</p>
 
 <h4>CLÁUSULA SEXTA — OBLIGACIONES DEL CONTRATANTE</h4>
-<p>Realizar los pagos pactados y enviar oportunamente la información requerida (imágenes de bordados, fuentes, tallas, etc.).</p>
+<p><b>Pagos:</b> primer pago del 50% al inicio y firma del contrato, y segundo pago del 50% a la entrega de las prendas. El pago se realizará a la cuenta {$cCuenta}.</p>
+<p><b>Entrega de información:</b> El Contratante se obliga a enviar oportunamente la información solicitada por el Contratista para la adecuada gestión y desarrollo de este contrato, como imágenes para los bordados, fuentes, tallas o demás información requerida.</p>
 
-<h4>CLÁUSULA SÉPTIMA — AUTORIZACIÓN DE USO DE IMAGEN</h4>
-<p>EL CONTRATANTE autoriza a G'Lauren para captar, reproducir y utilizar imágenes, fotografías y videos relacionados con la entrega de las prendas, con fines publicitarios en redes y página web, sin compensación económica y con vigencia de quince (15) años a partir de la firma.</p>
+<h4>CLÁUSULA SÉPTIMA — SUPERVISIÓN</h4>
+<p>EL CONTRATANTE podrá formular las observaciones que estime convenientes con un plan de trabajo para mejorar el servicio prestado por el CONTRATISTA, que serán analizadas conjuntamente por las partes.</p>
 
-<h4>CLÁUSULA OCTAVA — CONFIDENCIALIDAD</h4>
-<p>EL CONTRATISTA guardará la confidencialidad de los datos e información registrada y no los divulgará ni distribuirá a terceros.</p>
+<h4>CLÁUSULA OCTAVA — DIVISIBILIDAD</h4>
+<p>Si cualquier cláusula o disposición de este contrato fuere declarada judicialmente nula, inexistente, ineficaz, ilegal o inexigible, las demás cláusulas no se afectarán y permanecerán vigentes, siempre que la cláusula declarada no haga parte o dependa de ellas, excepto si aparece que las partes no habrían celebrado el contrato sin dicha cláusula.</p>
 
-<h4>CLÁUSULA NOVENA — SOLUCIÓN DE CONFLICTOS</h4>
-<p>Las diferencias se resolverán mediante mecanismos alternativos (conciliación) y, en su defecto, por tribunal de arbitramento de la Cámara de Comercio de Bogotá, conforme a la Ley 1563 de 2012, en español, en Bogotá D.C.</p>
+<h4>CLÁUSULA NOVENA — CONFIDENCIALIDAD</h4>
+<p>El Contratista se obliga a guardar la confidencialidad de los datos e información registrada en este contrato y en la información recolectada y almacenada, y no podrá divulgarlas, venderlas ni distribuirlas a ningún tercero, como nombres, teléfonos o información personal.</p>
+<p><b>Autorización de uso de imagen:</b> Yo como contratante y en representación de los padres del grado once, quienes por medio de la entrega del dinero me autorizan para representarlos, autorizo a G'Lauren ({$cNit}) para que capte, reproduzca y utilice la imagen, fotografías, videos, voz y/o cualquier representación gráfica de los menores de edad en actividades relacionadas con la entrega de chaquetas de prom en la institución, con fines de publicidad en redes sociales, página web o afiches publicitarios. Esta autorización no implica compensación económica y tiene vigencia de quince (15) años a partir de la firma.</p>
 
-<h4>CLÁUSULA DÉCIMA — CLÁUSULA PENAL</h4>
-<p>En caso de incumplimiento, la parte incumplida pagará a la cumplida una suma equivalente al 5% del valor total del contrato.</p>
+<h4>CLÁUSULA DÉCIMA — SUBSISTENCIA DE OBLIGACIONES</h4>
+<p>La terminación de este contrato por cualquier razón no relevará a las partes de las obligaciones causadas o surgidas con anterioridad a dicha terminación.</p>
 
-<h4>CLÁUSULA UNDÉCIMA — PERFECCIONAMIENTO</h4>
-<p>El presente contrato se entiende perfeccionado con las firmas de las partes y podrá firmarse de manera digitalizada. Notificaciones: Cl 48k 5a-27 / Calle 29 sur #12H-92, glaurenz@chaquetasdeprom.com.</p>
+<h4>CLÁUSULA UNDÉCIMA — SOLUCIÓN DE CONFLICTOS</h4>
+<p>Las diferencias se resolverán mediante mecanismos alternativos (amigable composición o conciliación). Si pasados cuarenta y cinco (45) días calendario no se solucionan, serán resueltas por tribunal de arbitramento (un árbitro si la cuantía es igual o inferior a 1 SMLMV, o tres árbitros si es superior a 2 SMLMV), designado por la Cámara de Comercio de Bogotá, conforme a la Ley 1563 de 2012, en español, en Bogotá D.C.</p>
+
+<h4>CLÁUSULA DUODÉCIMA — NOTIFICACIONES</h4>
+<p>Cualquier comunicación entre las partes deberá hacerse por escrito. Estamos ubicados en {$cDir}. Correo: {$cMail}.</p>
+
+<h4>CLÁUSULA DECIMOTERCERA — MODIFICACIONES Y AMPLIACIONES</h4>
+<p>Cualquier modificación deberá efectuarse por escrito y firmada por ambas partes; las ampliaciones mediante anexos suscritos por ambas partes. Sin este procedimiento, ninguna modificación o ampliación tendrá validez.</p>
+
+<h4>CLÁUSULA DECIMOCUARTA — INEXISTENCIA DE EXCLUSIVIDAD</h4>
+<p>El Contratante podrá, directa o indirectamente, promover los productos y/o servicios de su objeto social, por lo cual no otorga exclusividad al Contratista; ni el Contratista otorga exclusividad de prestación de servicios al Contratante.</p>
+
+<h4>CLÁUSULA DECIMOQUINTA — CLÁUSULA PENAL</h4>
+<p>En caso de incumplimiento, la parte incumplida pagará a la cumplida, a título de pena, una suma equivalente al 5% del valor total del contrato.</p>
+
+<h4>CLÁUSULA DECIMOSEXTA — AUSENCIA DE RENUNCIA IMPLÍCITA</h4>
+<p>La omisión o demora de cualquiera de las partes en exigir una disposición del contrato no se interpretará como renuncia, ni afectará la validez del contrato ni el derecho de exigir su cumplimiento en el futuro.</p>
+
+<h4>CLÁUSULA DECIMOSÉPTIMA — TÍTULOS</h4>
+<p>Los títulos de las cláusulas se utilizan únicamente por conveniencia y no deberán usarse para interpretar el presente contrato.</p>
+
+<h4>CLÁUSULA DECIMOCTAVA — LEY APLICABLE</h4>
+<p>El presente contrato se regirá por las disposiciones en él contenidas y por la Ley de la República de Colombia. <b>Parágrafo:</b> las partes aceptan regirse expresamente por lo contenido en este documento.</p>
+
+<h4>CLÁUSULA DECIMONOVENA — ANÁLISIS</h4>
+<p>Las partes manifiestan que el presente contrato es fruto del análisis concienzudo de cada una de las cláusulas, afines a los intereses de cada parte, exento de cualquier vicio del consentimiento.</p>
+
+<h4>CLÁUSULA VIGÉSIMA — EMERGENCIA SANITARIA</h4>
+<p>En caso de inconveniente por emergencia sanitaria, el contratante se obliga a pagar la totalidad del contrato y a recibir los productos solicitados.</p>
+
+<h4>CLÁUSULA VIGÉSIMA PRIMERA — PERFECCIONAMIENTO</h4>
+<p>El presente contrato se entiende perfeccionado con las firmas de las partes. Para constancia se suscribe el presente Contrato N.º {$numero} de manera virtual el {$fecha}, en dos copias de igual tenor y contenido.</p>
+<p>Se conviene que, en el evento en que el contrato sea firmado de manera digitalizada, bastará con una sola firma digitalizada por cada parte en el respectivo acápite de firmas, sin que ello afecte la validez del documento, actuando de buena fe y sin presión alguna.</p>
+
+<p style="margin-top:34px"><b>EL CONTRATISTA</b></p>
+<p style="margin-top:28px">_________________________________<br>Nombre: {$cNombre} &nbsp;&nbsp; CC: {$cNit} de Bogotá</p>
+
+<p style="margin-top:28px"><b>EL CONTRATANTE</b></p>
+{$firmasC}
 HTML;
     }
 

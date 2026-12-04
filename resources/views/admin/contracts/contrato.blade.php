@@ -28,6 +28,9 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="g-card__title mb-0" style="color:var(--g-gold)">Texto del contrato</div>
         <div class="d-flex gap-2">
+            <form method="POST" action="{{ route('admin.contracts.terms.reset', $contract) }}" onsubmit="return confirm('¿Regenerar el contrato con la plantilla completa (21 cláusulas)? Se reemplaza el texto actual.')">@csrf
+                <button class="btn btn-outline-warning btn-sm"><i class="bi bi-arrow-clockwise"></i> Restaurar plantilla</button>
+            </form>
             <a href="{{ route('contrato.firmar', $contract->sign_token ?? 'preview') }}" class="btn btn-outline-light btn-sm {{ $contract->sign_token ? '' : 'disabled' }}" target="_blank"><i class="bi bi-eye"></i> Vista previa</a>
             <form method="POST" action="{{ route('admin.contracts.send', $contract) }}" onsubmit="return confirm('¿Dejar el contrato listo para firmar?')">@csrf
                 <button class="btn btn-primary btn-sm"><i class="bi bi-send"></i> {{ $contract->sign_token ? 'Regenerar enlace' : 'Enviar a firmar' }}</button>
@@ -44,10 +47,11 @@
 
 {{-- Vista formateada del contrato (como se ve de verdad) --}}
 <div class="card p-0 mt-4" id="docCard">
-    <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--g-line)">
-        <div class="g-card__title mb-0" style="color:var(--g-gold)"><i class="bi bi-file-text"></i> Vista del contrato</div>
+    <div class="d-flex justify-content-between align-items-center p-3 flex-wrap gap-2" style="border-bottom:1px solid var(--g-line)">
+        <div class="g-card__title mb-0" style="color:var(--g-gold)"><i class="bi bi-file-text"></i> Vista del contrato <span id="editaCount" class="badge bg-warning text-dark no-print ms-2" style="display:none"></span></div>
         <button type="button" class="btn btn-outline-light btn-sm no-print" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir / PDF</button>
     </div>
+    <div id="editaHint" class="small no-print px-3 pt-2" style="display:none;color:#e0a422"><i class="bi bi-exclamation-triangle"></i> Lo resaltado en amarillo son datos por completar. Edítalos arriba (busca <code>[EDITA: …]</code>) y guarda.</div>
     <div id="docPaper" style="background:#fff;color:#1a1a1a;padding:40px 46px;line-height:1.6;max-width:820px;margin:0 auto">
         {!! old('terms', $contract->terms) !!}
     </div>
@@ -58,6 +62,8 @@
     #docPaper h4{ font-size:15px; margin:18px 0 4px; color:#111 }
     #docPaper p{ margin:0 0 8px; font-size:14px; text-align:justify }
     #docPaper b{ color:#000 }
+    #docPaper mark.edita{ background:#fff3b0; color:#6b4e00; padding:0 3px; border-radius:3px; font-weight:600 }
+    @media print{ #docPaper mark.edita{ background:#ffe9a8 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact } }
     @media print{
         body *{ visibility:hidden }
         #docCard, #docCard *{ visibility:visible }
@@ -66,4 +72,18 @@
         #docPaper{ box-shadow:none; max-width:100% }
     }
 </style>
+
+<script>
+    (function(){
+        var paper = document.getElementById('docPaper'); if(!paper) return;
+        // Resalta los campos por completar [EDITA: ...]
+        var n = 0;
+        paper.innerHTML = paper.innerHTML.replace(/\[EDITA:[^\]]*\]/g, function(m){ n++; return '<mark class="edita">'+m+'</mark>'; });
+        var badge = document.getElementById('editaCount'), hint = document.getElementById('editaHint');
+        if(n > 0){
+            if(badge){ badge.textContent = n + (n===1 ? ' dato por completar' : ' datos por completar'); badge.style.display=''; }
+            if(hint){ hint.style.display=''; }
+        }
+    })();
+</script>
 @endsection
