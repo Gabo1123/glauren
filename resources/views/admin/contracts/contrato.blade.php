@@ -41,4 +41,29 @@
         <button class="btn btn-primary mt-3"><i class="bi bi-save"></i> Guardar contrato</button>
     </form>
 </div>
+
+{{-- Vista formateada del contrato (como se ve de verdad) --}}
+<div class="card p-0 mt-4" id="docCard">
+    <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--g-line)">
+        <div class="g-card__title mb-0" style="color:var(--g-gold)"><i class="bi bi-file-text"></i> Vista del contrato</div>
+        <button type="button" class="btn btn-outline-light btn-sm no-print" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir / PDF</button>
+    </div>
+    <div id="docPaper" style="background:#fff;color:#1a1a1a;padding:40px 46px;line-height:1.6;max-width:820px;margin:0 auto">
+        {!! old('terms', $contract->terms) !!}
+    </div>
+</div>
+
+<style>
+    #docPaper h3{ font-size:19px; text-align:center; margin:0 0 6px }
+    #docPaper h4{ font-size:15px; margin:18px 0 4px; color:#111 }
+    #docPaper p{ margin:0 0 8px; font-size:14px; text-align:justify }
+    #docPaper b{ color:#000 }
+    @media print{
+        body *{ visibility:hidden }
+        #docCard, #docCard *{ visibility:visible }
+        #docCard{ position:absolute; left:0; top:0; width:100%; border:0 }
+        #docCard .no-print, #docCard > div:first-child{ display:none !important }
+        #docPaper{ box-shadow:none; max-width:100% }
+    }
+</style>
 @endsection
