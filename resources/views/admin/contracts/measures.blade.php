@@ -87,7 +87,7 @@
     @csrf @method('PUT')
 
     <div class="mz-bar">
-        <div class="mz-saved" id="mzStatus">Edita las celdas como en Excel. Los cambios se guardan al presionar <b>Guardar medidas</b>.</div>
+        <div class="mz-saved" id="mzStatus"><i class="bi bi-shield-check" style="color:var(--g-ok)"></i> Se va guardando solo mientras escribes. Al terminar presiona <b>Guardar medidas</b>.</div>
         <div class="d-flex gap-2">
             <button class="btn btn-outline-light btn-sm" type="button" id="mzAdd"><i class="bi bi-plus-lg"></i> Agregar alumno</button>
             <button class="btn btn-outline-light btn-sm" type="button" id="mzAdd5" title="Agregar 5 filas">+5</button>
@@ -213,15 +213,44 @@
         }
     });
 
-    // Aviso de cambios sin guardar.
-    var dirty = false;
+    // ---- Guardado automático local (sobrevive si se apaga el PC) ----
+    var DRAFT_KEY = 'mz_draft_{{ $contract->id }}';
+    var saveTimer = null;
+
+    function serialize(){
+        var d = { ts: Date.now(), fields:{}, checks:{}, newCount:0 };
+        form.querySelectorAll('input,select,textarea').forEach(function(el){
+            var name = el.name;
+            if(!name || name === '_token' || name === '_method') return;
+            if(el.type === 'checkbox'){ d.checks[name] = el.checked; return; }
+            if(el.type === 'hidden') return;
+            d.fields[name] = el.value;
+            var m = name.match(/^new\[(\d+)\]/);
+            if(m) d.newCount = Math.max(d.newCount, parseInt(m[1], 10) + 1);
+        });
+        return d;
+    }
+    function fmtTime(ts){
+        try { return new Date(ts).toLocaleString('es-CO', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}); }
+        catch(e){ return ''; }
+    }
+    function saveDraft(){
+        try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(serialize()));
+            status.innerHTML = '<i class="bi bi-shield-check" style="color:var(--g-ok)"></i> <b style="color:var(--g-ok)">Guardado automático</b> · ' + fmtTime(Date.now()) + '. Al terminar presiona <b>Guardar medidas</b>.';
+        } catch(e){
+            status.innerHTML = '<b style="color:var(--g-warn)">No se pudo guardar automático</b> (memoria del navegador llena). Presiona <b>Guardar medidas</b> seguido.';
+        }
+    }
     function markDirty(){
-        if(!dirty){ dirty = true;
-            status.innerHTML = '<b style="color:var(--g-warn)">Cambios sin guardar.</b> Presiona <b>Guardar medidas</b> para no perderlos.'; }
+        if(saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveDraft, 500);
     }
     form.addEventListener('input', markDirty);
-    form.addEventListener('submit', function(){ dirty = false; });
-    window.addEventListener('beforeunload', function(e){ if(dirty){ e.preventDefault(); e.returnValue = ''; } });
+    form.addEventListener('submit', function(){
+        if(saveTimer) clearTimeout(saveTimer);
+        try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
+    });
 
     // Agregar filas nuevas (se crean como alumnos al guardar)
     var newIdx = 0;
@@ -273,6 +302,44 @@
     }
     document.getElementById('mzAdd').addEventListener('click', function(){ addRow(true); });
     document.getElementById('mzAdd5').addEventListener('click', function(){ for(var k=0;k<5;k++) addRow(false); markDirty(); });
+
+    // ---- Recuperar borrador si el PC se apagó o se cerró sin enviar ----
+    (function restoreDraft(){
+        var raw = null;
+        try { raw = localStorage.getItem(DRAFT_KEY); } catch(e){}
+        if(!raw) return;
+        var d; try { d = JSON.parse(raw); } catch(e){ return; }
+        if(!d || !d.fields) return;
+
+        if(d.newCount > 0){ for(var k=0; k<d.newCount; k++) addRow(false); }
+        Object.keys(d.fields).forEach(function(n){
+            var el = form.querySelector('[name="' + n + '"]');
+            if(el && el.type !== 'checkbox') el.value = d.fields[n];
+        });
+        Object.keys(d.checks || {}).forEach(function(n){
+            var el = form.querySelector('input[type=checkbox][name="' + n + '"]');
+            if(el) el.checked = d.checks[n];
+        });
+        rebuild(); syncAll();
+
+        var bar = document.createElement('div');
+        bar.className = 'alert alert-warning d-flex align-items-center justify-content-between gap-2 flex-wrap';
+        bar.style.marginTop = '12px';
+        var txt = document.createElement('span');
+        txt.innerHTML = '<i class="bi bi-arrow-counterclockwise"></i> Recuperamos lo que estabas escribiendo (de ' + fmtTime(d.ts) + ') y aún no se había enviado. Revísalo y presiona <b>Guardar medidas</b>.';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-outline-dark';
+        btn.textContent = 'Descartar y usar lo último guardado';
+        btn.addEventListener('click', function(){
+            try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
+            location.reload();
+        });
+        bar.appendChild(txt);
+        bar.appendChild(btn);
+        form.parentNode.insertBefore(bar, form);
+        status.innerHTML = '<b style="color:var(--g-gold)">Borrador recuperado.</b> Revisa y presiona <b>Guardar medidas</b>.';
+    })();
 })();
 </script>
 @endif
