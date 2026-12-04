@@ -30,7 +30,6 @@ class JoinController extends Controller
             'document' => 'required|string|max:40',
             'gender'   => 'nullable|in:hombre,mujer',
             'phone'    => 'nullable|string|max:40',
-            'size'     => 'nullable|string|max:20',
         ]);
 
         // Evita duplicados por documento en el mismo contrato

@@ -48,10 +48,9 @@
                     <div><label>Documento *</label><input type="text" name="document" value="{{ old('document') }}" inputmode="numeric" required></div>
                     <div><label>Sexo</label><select name="gender"><option value="">—</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></div>
                 </div>
-                <div class="row">
-                    <div><label>WhatsApp</label><input type="tel" name="phone" value="{{ old('phone') }}" placeholder="300 123 4567"></div>
-                    <div><label>Talla (si sabes)</label><input type="text" name="size" value="{{ old('size') }}" placeholder="S / M / L"></div>
-                </div>
+                <label>WhatsApp</label>
+                <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="300 123 4567">
+                <p class="sub" style="margin:10px 0 0;font-size:12px">No te preocupes por la talla ni las medidas: eso lo tomamos nosotros después. 📏</p>
                 <button class="btn">Registrarme →</button>
             </form>
         @endif
