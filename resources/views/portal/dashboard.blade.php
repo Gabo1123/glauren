@@ -45,6 +45,38 @@
     $totalStages = count(\App\Modules\Chaquetas\Models\Contract::STAGES);
 @endphp
 
+{{-- Guía de bienvenida: qué puede hacer el colegio (se puede ocultar) --}}
+@if(!$contracts->isEmpty())
+@php $gc = $contracts->first(); $cu = route('portal.contract', $gc); @endphp
+<div id="welcomeGuide" style="background:linear-gradient(135deg,rgba(201,165,75,.1),transparent);border:1px solid rgba(201,165,75,.35);border-radius:var(--g-r);padding:22px 24px;margin-bottom:22px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <h2 style="font-family:var(--g-font-display);text-transform:uppercase;font-size:16px;letter-spacing:.05em;margin:0"><i class="bi bi-stars" style="color:var(--g-gold)"></i> ¿Qué puedes hacer en tu portal?</h2>
+        <button onclick="document.getElementById('welcomeGuide').style.display='none';try{localStorage.setItem('pdGuideHidden','1')}catch(e){}" style="background:none;border:1px solid var(--g-line);color:var(--g-muted);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer">Ya entendí, ocultar</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+        @php $steps = [
+            ['1','bi-pen','Firma tu contrato','Revísalo y fírmalo en línea para arrancar.', $cu],
+            ['2','bi-people','Registra a tus alumnos','Con QR en el salón o subiendo un Excel.', $cu.'#alumnos'],
+            ['3','bi-whatsapp','Invita a tus estudiantes','Copia el mensaje listo y compártelo por WhatsApp.', $cu.'#alumnos'],
+            ['4','bi-truck','Sigue el avance y la entrega','Mira en qué etapa va el pedido y la fecha.', $cu.'#resumen'],
+            ['5','bi-cash-coin','Revisa los pagos','Quién pagó, quién falta y recuérdales.', $cu.'#pagos'],
+            ['6','bi-chat-dots','Habla con Glauren','Dudas de diseño, pagos o entrega.', $cu.'#mensajes'],
+        ]; @endphp
+        @foreach($steps as [$n,$ic,$t,$d,$href])
+            <a href="{{ $href }}" style="display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r-sm);padding:14px 15px;transition:var(--g-t)"
+               onmouseover="this.style.borderColor='var(--g-gold)'" onmouseout="this.style.borderColor='var(--g-line)'">
+                <div style="width:26px;height:26px;flex:none;border-radius:50%;background:var(--g-gold);color:#1a1405;font-weight:700;font-size:13px;display:grid;place-items:center">{{ $n }}</div>
+                <div style="min-width:0">
+                    <div style="font-weight:600;font-size:14px"><i class="bi {{ $ic }}" style="color:var(--g-gold);margin-right:5px"></i>{{ $t }}</div>
+                    <div style="color:var(--g-muted);font-size:12.5px;margin-top:2px">{{ $d }}</div>
+                </div>
+            </a>
+        @endforeach
+    </div>
+</div>
+<script>try{if(localStorage.getItem('pdGuideHidden')==='1'){var g=document.getElementById('welcomeGuide');if(g)g.style.display='none';}}catch(e){}</script>
+@endif
+
 {{-- Avisos --}}
 @if(($stats['pending_sign'] ?? 0) > 0)
     <div style="background:rgba(224,164,34,.1);border:1px solid rgba(224,164,34,.35);border-radius:var(--g-r);padding:14px 18px;margin-bottom:16px;color:var(--g-warn);font-size:14px">

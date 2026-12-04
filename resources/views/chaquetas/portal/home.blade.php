@@ -135,6 +135,31 @@
 
     <div class="wrap">
     <div class="sp-pane" data-pane="inicio">
+        {{-- Guía de bienvenida: qué puede hacer el estudiante --}}
+        <div id="spGuide" class="card" style="border-color:rgba(233,184,63,.4);background:linear-gradient(135deg,rgba(233,184,63,.1),transparent)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div class="h2" style="margin:0">✨ ¿Qué puedes hacer aquí?</div>
+                <button onclick="document.getElementById('spGuide').style.display='none';try{localStorage.setItem('spGuideHidden','1')}catch(e){}" style="background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer">Ocultar</button>
+            </div>
+            <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">Este es tu portal de la promoción. Aquí puedes:</p>
+            @php $sg = [
+                ['🧵','Seguir tu chaqueta','Mira en qué etapa va y cuándo se entrega.','chaqueta'],
+                ['💳','Dejar tu pago al día','Registra tu primer 50% y el pago final, y sube el comprobante.','chaqueta'],
+                ['🎨','Ver el diseño y el 3D','Explora el diseño aprobado y gíralo en 3D.','chaqueta'],
+                ['📸','Tu perfil y avisos','Sube tu foto y deja tu WhatsApp para recibir novedades.','perfil'],
+                ['💬','El muro de tu curso','Saluda, comparte fotos y vota el diseño.','muro'],
+            ]; @endphp
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+                @foreach($sg as [$ic,$t,$d,$go])
+                    <a href="#{{ $go }}" data-go="{{ $go }}" style="display:flex;gap:11px;align-items:flex-start;text-decoration:none;color:var(--paper);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 13px">
+                        <span style="font-size:20px;line-height:1">{{ $ic }}</span>
+                        <span style="min-width:0"><b style="font-size:13.5px;display:block">{{ $t }}</b><small style="color:var(--muted);font-size:12px">{{ $d }}</small></span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+        <script>try{if(localStorage.getItem('spGuideHidden')==='1'){var g=document.getElementById('spGuide');if(g)g.style.display='none';}}catch(e){}</script>
+
         {{-- Tus pendientes --}}
         @php
             $todo = [];
