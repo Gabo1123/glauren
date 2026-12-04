@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class ContractSigner extends Model
 {
     protected $fillable = [
-        'contract_id', 'name', 'role', 'phone', 'email', 'token',
+        'contract_id', 'name', 'role', 'phone', 'email', 'document', 'city', 'token',
         'otp', 'otp_expires', 'signed_document', 'signature_path', 'signed_at', 'sort',
     ];
 

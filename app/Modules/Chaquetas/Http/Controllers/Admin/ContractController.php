@@ -159,10 +159,12 @@ class ContractController extends Controller
     public function addSigner(Request $request, Contract $contract)
     {
         $data = $request->validate([
-            'name'  => 'required|string|max:160',
-            'role'  => 'nullable|string|max:40',
-            'phone' => 'nullable|string|max:40',
-            'email' => 'nullable|email|max:160',
+            'name'     => 'required|string|max:160',
+            'document' => 'nullable|string|max:40',
+            'city'     => 'nullable|string|max:80',
+            'role'     => 'nullable|string|max:40',
+            'phone'    => 'nullable|string|max:40',
+            'email'    => 'nullable|email|max:160',
         ]);
         $contract->signers()->create($data);
 
@@ -323,7 +325,7 @@ class ContractController extends Controller
         $valorCombo = $money($c->combo_value ?: $c->price_per_unit) ?: '[EDITA: valor del combo]';
         $valorTotal = $money($c->contract_total) ?: '[EDITA: valor total en números]';
         $valorLetras = $c->total_words ? e($c->total_words) : '[EDITA: valor total en letras]';
-        $objeto = $c->objeto ? e($c->objeto) : 'Diseño y confección de [EDITA: cantidad] chaquetas y [EDITA: cantidad] busos para el grado once del Colegio '.$colegio.'.';
+        $objeto = $c->objeto ? e($c->objeto) : 'Diseño y confección de [EDITA: cantidad] chaquetas y [EDITA: cantidad] busos para el grado once del '.$colegio.'.';
 
         // Especificaciones de las prendas (cláusula quinta)
         if ($c->product_details) {
@@ -338,12 +340,13 @@ class ContractController extends Controller
         $firmasC = '';
         if ($c->signers->count()) {
             foreach ($c->signers as $s) {
-                $doc = $s->signed_document ? e($s->signed_document) : '[EDITA: cédula]';
-                $contratantes .= '<p>Yo <b>'.e($s->name).'</b> con cédula '.$doc.' de [EDITA: ciudad] en representación del Grado 11 para la promoción '.$anio.' del Colegio '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
-                $firmasC .= '<p style="margin-top:34px">_________________________________<br>Nombre: '.e($s->name).' &nbsp;&nbsp; CC: '.$doc.' de [EDITA: ciudad]</p>';
+                $doc    = e($s->signed_document ?: $s->document ?: '[EDITA: cédula]');
+                $ciudad = e($s->city ?: 'Bogotá');
+                $contratantes .= '<p>Yo <b>'.e($s->name).'</b> con cédula '.$doc.' de '.$ciudad.' en representación del Grado 11 para la promoción '.$anio.' del '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
+                $firmasC .= '<p style="margin-top:34px">_________________________________<br>Nombre: '.e($s->name).' &nbsp;&nbsp; CC: '.$doc.' de '.$ciudad.'</p>';
             }
         } else {
-            $contratantes = '<p>Yo <b>[EDITA: nombre del acudiente]</b> con cédula [EDITA: cédula] de [EDITA: ciudad] en representación del Grado 11 para la promoción '.$anio.' del Colegio '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
+            $contratantes = '<p>Yo <b>[EDITA: nombre del acudiente]</b> con cédula [EDITA: cédula] de [EDITA: ciudad] en representación del Grado 11 para la promoción '.$anio.' del '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
             $firmasC = '<p style="margin-top:34px">_________________________________<br>Nombre: [EDITA: nombre del acudiente] &nbsp;&nbsp; CC: [EDITA: cédula]</p>';
         }
 

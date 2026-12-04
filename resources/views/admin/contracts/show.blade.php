@@ -611,11 +611,13 @@
     @if($contract->signers->count())
     <div class="table-responsive mb-3">
         <table class="table table-sm align-middle mb-0">
-            <thead><tr><th>Nombre</th><th>Rol</th><th>WhatsApp</th><th>Estado</th><th class="text-end">Enlace</th></tr></thead>
+            <thead><tr><th>Nombre</th><th>Cédula</th><th>Ciudad</th><th>Rol</th><th>WhatsApp</th><th>Estado</th><th class="text-end">Enlace</th></tr></thead>
             <tbody>
             @foreach($contract->signers as $sg)
                 <tr>
                     <td>{{ $sg->name }}</td>
+                    <td class="small">{{ $sg->signed_document ?: $sg->document ?: '—' }}</td>
+                    <td class="small">{{ $sg->city ?: '—' }}</td>
                     <td class="text-secondary small">{{ $sg->role ?: '—' }}</td>
                     <td class="small">{{ $sg->phone ?: '—' }}</td>
                     <td>{!! $sg->hasSigned() ? '<span class="text-success"><i class="bi bi-check-circle-fill"></i> Firmó</span>' : '<span class="text-warning">Pendiente</span>' !!}</td>
@@ -635,10 +637,14 @@
     <form method="POST" action="{{ route('admin.contracts.signer.add', $contract) }}" class="row g-2 align-items-end">
         @csrf
         <div class="col-md-4"><label class="form-label small">Nombre del acudiente *</label><input type="text" name="name" class="form-control form-control-sm" required></div>
-        <div class="col-md-3"><label class="form-label small">Rol</label><input type="text" name="role" class="form-control form-control-sm" placeholder="Papá / Mamá"></div>
-        <div class="col-md-3"><label class="form-label small">WhatsApp</label><input type="text" name="phone" class="form-control form-control-sm" placeholder="3001234567"></div>
-        <div class="col-md-2"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Agregar</button></div>
+        <div class="col-md-3"><label class="form-label small">Cédula</label><input type="text" name="document" class="form-control form-control-sm" placeholder="1.234.567.890"></div>
+        <div class="col-md-3"><label class="form-label small">Ciudad</label><input type="text" name="city" class="form-control form-control-sm" placeholder="Bogotá"></div>
+        <div class="col-md-2"><label class="form-label small">Rol</label><input type="text" name="role" class="form-control form-control-sm" placeholder="Papá / Mamá"></div>
+        <div class="col-md-4"><label class="form-label small">WhatsApp</label><input type="text" name="phone" class="form-control form-control-sm" placeholder="3001234567"></div>
+        <div class="col-md-4"><label class="form-label small">Correo</label><input type="email" name="email" class="form-control form-control-sm" placeholder="correo@ejemplo.com"></div>
+        <div class="col-md-4"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Agregar firmante</button></div>
     </form>
+    <p class="small text-secondary mt-2 mb-0"><i class="bi bi-info-circle"></i> La <b>cédula</b> y la <b>ciudad</b> se usan automáticamente en el contrato: aparecen en el encabezado del contratante y en el espacio de firma. No tienes que volver a escribirlas.</p>
 </div>
 
 {{-- Votación de diseño --}}
