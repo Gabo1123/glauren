@@ -31,6 +31,15 @@ class MultiSignController extends Controller
         return in_array($s->id, (array) $request->session()->get('signer_verified', []), true);
     }
 
+    /** Documento del contrato con diseño (para descargar en PDF). */
+    public function document(string $token)
+    {
+        $signer = $this->signer($token);
+        $contract = $signer->contract->load('school', 'signers');
+
+        return view('chaquetas.contrato.documento', compact('contract'));
+    }
+
     public function show(Request $request, string $token)
     {
         $signer = $this->signer($token);

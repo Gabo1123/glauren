@@ -52,6 +52,7 @@
             @else
                 <div class="kv">Faltan otros acudientes por firmar. Cada uno recibe su propio enlace.</div>
             @endif
+            <a href="{{ route('firmar.documento', $signer->token) }}?print=1" target="_blank" class="btn" style="display:inline-block;margin-top:16px;text-decoration:none">📄 Descargar PDF del contrato</a>
             @if($contract->hasDeposit() && $contract->depositStatus() !== 'pagado')
                 @php $cuenta = \App\Modules\Chaquetas\Models\Setting::get('contratista_cuenta', ''); @endphp
                 <div class="kv" style="margin-top:14px;text-align:left">

@@ -132,7 +132,7 @@ class PortalController extends Controller
         abort_unless($contract->school_id === $school->id, 403);
         $contract->load('school', 'jacketType', 'students', 'signers', 'priceChanges');
 
-        return view('portal.contract-doc', compact('contract', 'school'));
+        return view('chaquetas.contrato.documento', compact('contract'));
     }
 
     /** El colegio envía un mensaje al equipo Glauren. */

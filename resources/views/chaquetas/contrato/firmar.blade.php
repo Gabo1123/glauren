@@ -82,7 +82,7 @@
             <p style="color:var(--muted);margin-top:8px">Firmado por <b style="color:var(--paper)">{{ $contract->signed_by_name }}</b> (CC {{ $contract->signed_by_document }})@if($contract->signed_at) el {{ $contract->signed_at->format('d/m/Y H:i') }}@endif.</p>
             @if($contract->signature_path)<img src="{{ Storage::disk('public')->url($contract->signature_path) }}" alt="Firma">@endif
             <div class="actions no-print">
-                <button class="btn" onclick="window.print()">Descargar / Imprimir</button>
+                <a class="btn" href="{{ route('contrato.documento', $contract->sign_token) }}?print=1" target="_blank">📄 Descargar PDF con diseño</a>
                 <a href="{{ route('home') }}" class="btn-ghost">Ir al sitio</a>
             </div>
         </div>

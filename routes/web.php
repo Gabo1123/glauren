@@ -118,10 +118,12 @@ Route::post('/fotografia-de-grados/contacto', [PhotographyController::class, 'le
 
 // Firma de contrato (enlace único para el colegio)
 Route::get('/contrato/{token}', [SignController::class, 'show'])->name('contrato.firmar');
+Route::get('/contrato/{token}/documento', [SignController::class, 'document'])->name('contrato.documento');
 Route::post('/contrato/{token}', [SignController::class, 'sign'])->name('contrato.sign');
 
 // Firma múltiple (varios acudientes, cada uno con su enlace + código)
 Route::get('/firmar/{token}', [\App\Modules\Chaquetas\Http\Controllers\MultiSignController::class, 'show'])->name('firmar.multi');
+Route::get('/firmar/{token}/documento', [\App\Modules\Chaquetas\Http\Controllers\MultiSignController::class, 'document'])->name('firmar.documento');
 Route::post('/firmar/{token}/codigo', [\App\Modules\Chaquetas\Http\Controllers\MultiSignController::class, 'sendCode'])->middleware('throttle:5,10')->name('firmar.codigo');
 Route::post('/firmar/{token}/verificar', [\App\Modules\Chaquetas\Http\Controllers\MultiSignController::class, 'verify'])->middleware('throttle:10,10')->name('firmar.verificar');
 Route::post('/firmar/{token}/firmar', [\App\Modules\Chaquetas\Http\Controllers\MultiSignController::class, 'sign'])->middleware('throttle:10,10')->name('firmar.guardar');
