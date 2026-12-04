@@ -574,7 +574,33 @@
                     <td class="text-secondary">{{ $st->gender ?? '—' }}</td>
                     <td>{{ $st->size ?: '—' }}</td>
                     <td>{!! $st->hasMeasurements() ? '<span class="badge bg-success">Sí</span>' : '<span class="badge bg-secondary">Faltan</span>' !!}</td>
-                    <td>{!! $st->isPaid() ? '<span class="badge bg-success">Pagado</span>' : '<span class="badge bg-warning">Pendiente</span>' !!}</td>
+                    <td>
+                        @php
+                            $stTotal = (float)($st->amount ?: $contract->price_per_unit ?: 0);
+                            $stRec = $st->amount_paid !== null ? (float)$st->amount_paid : ($st->isPaid() ? $stTotal : 0);
+                        @endphp
+                        <div>
+                            @if($st->isPaid())<span class="badge bg-success">Pagado</span>
+                            @elseif($stRec > 0)<span class="badge bg-warning text-dark">Abono</span>
+                            @else<span class="badge bg-secondary">Pendiente</span>@endif
+                        </div>
+                        <div class="small text-secondary">Recibido: ${{ number_format($stRec,0,',','.') }}@if($stTotal) / ${{ number_format($stTotal,0,',','.') }}@endif</div>
+                        <details>
+                            <summary class="small" style="cursor:pointer;color:var(--g-gold)">Registrar</summary>
+                            <form method="POST" action="{{ route('admin.students.pay', [$contract, $st]) }}" class="mt-1">@csrf @method('PUT')
+                                <div class="input-group input-group-sm mb-1" style="max-width:190px">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" name="amount_paid" step="1000" min="0" value="{{ $stRec ?: '' }}" placeholder="recibido" class="form-control">
+                                </div>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <button name="status" value="pagado" class="btn btn-sm btn-success py-0 px-2" title="Marcar pagado completo">✓ Pagado</button>
+                                    <button class="btn btn-sm btn-outline-warning py-0 px-2" title="Guardar abono parcial">Abono</button>
+                                    <button name="status" value="pendiente" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Marcar sin pagar">Sin pagar</button>
+                                </div>
+                                @if($stTotal)<div class="small text-secondary mt-1">Mitad (50%): ${{ number_format(round($stTotal*0.5),0,',','.') }}</div>@endif
+                            </form>
+                        </details>
+                    </td>
                     <td>
                         @if($st->phone)
                             <a href="https://wa.me/{{ preg_replace('/\D/','',$st->phone) }}" target="_blank" style="color:#25d366" class="small text-decoration-none"><i class="bi bi-whatsapp"></i> {{ $st->phone }}</a>
@@ -590,9 +616,6 @@
                         @endif
                     </td>
                     <td class="text-end">
-                        <form method="POST" action="{{ route('admin.students.pay', [$contract, $st]) }}" class="d-inline">@csrf @method('PUT')
-                            <button class="btn btn-sm {{ $st->isPaid() ? 'btn-outline-warning' : 'btn-outline-success' }}" title="{{ $st->isPaid() ? 'Marcar pendiente' : 'Marcar pagado' }}"><i class="bi bi-cash-coin"></i></button>
-                        </form>
                         <a href="{{ route('admin.students.edit', [$contract, $st]) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-rulers"></i> Medidas</a>
                         <form method="POST" action="{{ route('admin.students.pin', [$contract, $st]) }}" class="d-inline" onsubmit="return confirm('¿Reiniciar el PIN de {{ $st->name }}? Creará uno nuevo al entrar.')">@csrf @method('PUT')<button class="btn btn-sm btn-outline-warning" title="Reiniciar PIN del portal"><i class="bi bi-key"></i></button></form>
                         <form method="POST" action="{{ route('admin.students.destroy', [$contract, $st]) }}" class="d-inline" onsubmit="return confirm('¿Eliminar alumno?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>

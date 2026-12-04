@@ -391,17 +391,65 @@ class StudentController extends Controller
         return $out ?: null;
     }
 
-    /** Alterna el estado de pago (para cobros manuales: efectivo/transferencia). */
-    public function togglePay(Contract $contract, Student $student)
+    /**
+     * Marca el pago manual y registra cuánto se recibió (permite abonos 50/50).
+     * - Sin datos → alterna pagado/pendiente (como antes).
+     * - status=pagado|pendiente → fija el estado.
+     * - amount_paid sin status → guarda el abono e infiere: pagado si cubre el total.
+     */
+    public function togglePay(Request $request, Contract $contract, Student $student)
     {
         abort_unless($student->contract_id === $contract->id, 404);
-        $paid = $student->isPaid();
-        $student->update([
-            'payment_status' => $paid ? 'pendiente' : 'pagado',
-            'paid_at'        => $paid ? null : now(),
+
+        $request->validate([
+            'status'      => 'nullable|in:pagado,pendiente',
+            'amount_paid' => 'nullable|numeric|min:0',
         ]);
 
-        return back()->with('ok', $paid ? 'Pago revertido a pendiente.' : 'Alumno marcado como pagado.');
+        $hasStatus = $request->filled('status');
+        $hasAmount = $request->has('amount_paid');
+
+        // Compatibilidad: botón simple sin campos → alterna
+        if (! $hasStatus && ! $hasAmount) {
+            $paid = $student->isPaid();
+            $student->update([
+                'payment_status' => $paid ? 'pendiente' : 'pagado',
+                'paid_at'        => $paid ? null : now(),
+            ]);
+
+            return back()->with('ok', $paid ? 'Pago revertido a pendiente.' : 'Alumno marcado como pagado.')->withFragment('alumnos');
+        }
+
+        $update = [];
+        if ($hasAmount) {
+            $update['amount_paid'] = $request->input('amount_paid') === null || $request->input('amount_paid') === ''
+                ? null
+                : round((float) $request->input('amount_paid'), 2);
+        }
+
+        $total = (float) ($student->amount ?: $contract->price_per_unit ?: 0);
+
+        if ($hasStatus) {
+            $status = $request->input('status');
+        } elseif (array_key_exists('amount_paid', $update) && $update['amount_paid'] !== null) {
+            // Solo monto: pagado si cubre el total; si no, abono parcial (queda pendiente)
+            $status = ($total > 0 && $update['amount_paid'] >= $total - 1) ? 'pagado' : 'pendiente';
+        } else {
+            $status = $student->payment_status;
+        }
+
+        $update['payment_status'] = $status;
+        $update['paid_at'] = $status === 'pagado' ? ($student->paid_at ?? now()) : null;
+        // Si lo marca pagado completo y no indicó monto, registra el total recibido
+        if ($status === 'pagado' && ! array_key_exists('amount_paid', $update) && $total > 0) {
+            $update['amount_paid'] = $total;
+        }
+
+        $student->update($update);
+
+        $recibido = $student->amount_paid !== null ? '$'.number_format((float) $student->amount_paid, 0, ',', '.') : '—';
+
+        return back()->with('ok', 'Pago actualizado ('.$status.', recibido '.$recibido.').')->withFragment('alumnos');
     }
 
     /** Reinicia el PIN del estudiante (creará uno nuevo al entrar). O fija uno si se envía. */

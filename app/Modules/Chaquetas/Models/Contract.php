@@ -166,7 +166,15 @@ class Contract extends Model
     {
         $unit = (float) ($this->price_per_unit ?? 0);
 
-        return (float) $this->students->where('payment_status', 'pagado')->sum(fn ($s) => (float) ($s->amount ?? $unit));
+        // Cuenta el monto recibido real (incluye abonos parciales). Si no se registró
+        // un monto, usa el total del alumno cuando está marcado como pagado.
+        return (float) $this->students->sum(function ($s) use ($unit) {
+            if ($s->amount_paid !== null) {
+                return (float) $s->amount_paid;
+            }
+
+            return $s->payment_status === 'pagado' ? (float) ($s->amount ?? $unit) : 0;
+        });
     }
 
     /** Contrato final: plantilla con los datos rellenados. */
