@@ -149,6 +149,7 @@ class Student extends Model
 
     protected $fillable = [
         'contract_id', 'document', 'phone', 'pin', 'photo', 'bio', 'notified_stage', 'notify_optin', 'name', 'gender', 'nickname',
+        'parent_name', 'parent_phone',
         'size', 'combo', 'measurements', 'items', 'talle_length', 'sleeve_length', 'chest', 'waist', 'hip',
         'payment_status', 'amount', 'rapyd_checkout_id', 'paid_at',
         'payment_method', 'payment_proof', 'payment_declared_at',

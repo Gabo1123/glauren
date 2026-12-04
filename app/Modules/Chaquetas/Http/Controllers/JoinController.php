@@ -26,10 +26,13 @@ class JoinController extends Controller
         $contract = $this->contract($token);
 
         $data = $request->validate([
-            'name'     => 'required|string|max:160',
-            'document' => 'required|string|max:40',
-            'gender'   => 'nullable|in:hombre,mujer',
-            'phone'    => 'nullable|string|max:40',
+            'name'         => 'required|string|max:160',
+            'document'     => 'required|string|max:40',
+            'gender'       => 'nullable|in:hombre,mujer',
+            'phone'        => 'nullable|string|max:40',
+            'nickname'     => 'nullable|string|max:40',
+            'parent_name'  => 'nullable|string|max:160',
+            'parent_phone' => 'nullable|string|max:40',
         ]);
 
         // Evita duplicados por documento en el mismo contrato

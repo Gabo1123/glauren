@@ -155,12 +155,14 @@ class PortalController extends Controller
         abort_if($contract->isSigned(), 403, 'El contrato ya está firmado; la lista de alumnos quedó cerrada.');
 
         $data = $request->validate([
-            'name'     => 'required|string|max:160',
-            'document' => 'required|string|max:40',
-            'gender'   => 'nullable|in:M,F,Otro',
-            'nickname' => 'nullable|string|max:60',
-            'phone'    => ['nullable', 'string', 'max:20', 'regex:/^[\d\s+()-]{7,20}$/'],
-        ], ['phone.regex' => 'Escribe un celular válido, solo números.']);
+            'name'         => 'required|string|max:160',
+            'document'     => 'required|string|max:40',
+            'gender'       => 'nullable|in:M,F,Otro',
+            'nickname'     => 'nullable|string|max:60',
+            'phone'        => ['nullable', 'string', 'max:20', 'regex:/^[\d\s+()-]{7,20}$/'],
+            'parent_name'  => 'nullable|string|max:160',
+            'parent_phone' => ['nullable', 'string', 'max:20', 'regex:/^[\d\s+()-]{7,20}$/'],
+        ], ['phone.regex' => 'Escribe un celular válido, solo números.', 'parent_phone.regex' => 'Escribe un celular válido del padre, solo números.']);
 
         $data['combo'] = $contract->defaultCombo();
         // La base de datos guarda "hombre" / "mujer"

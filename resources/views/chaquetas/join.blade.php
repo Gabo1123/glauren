@@ -48,8 +48,14 @@
                     <div><label>Documento *</label><input type="text" name="document" value="{{ old('document') }}" inputmode="numeric" required></div>
                     <div><label>Sexo</label><select name="gender"><option value="">—</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></div>
                 </div>
-                <label>WhatsApp</label>
+                <label>WhatsApp (tuyo)</label>
                 <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="300 123 4567">
+                <label>Apodo para la chaqueta</label>
+                <input type="text" name="nickname" value="{{ old('nickname') }}" maxlength="40" placeholder="El nombre que quieres bordar">
+                <div class="row">
+                    <div><label>Nombre del padre/acudiente</label><input type="text" name="parent_name" value="{{ old('parent_name') }}" maxlength="160" placeholder="Nombre y apellido"></div>
+                    <div><label>WhatsApp del padre</label><input type="tel" name="parent_phone" value="{{ old('parent_phone') }}" placeholder="300 123 4567"></div>
+                </div>
                 <p class="sub" style="margin:10px 0 0;font-size:12px">No te preocupes por la talla ni las medidas: eso lo tomamos nosotros después. 📏</p>
                 <button class="btn">Registrarme →</button>
             </form>
