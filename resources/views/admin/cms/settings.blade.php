@@ -61,6 +61,12 @@
             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="pay_allow_efectivo" value="1" id="pe" {{ $allowEf ? 'checked' : '' }}><label class="form-check-label small" for="pe">💵 Efectivo (día de entrega) <span class="text-secondary">— apagado por defecto</span></label></div>
             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="pay_allow_nequi" value="1" id="pn" {{ $allowNe ? 'checked' : '' }}><label class="form-check-label small" for="pn">📲 Nequi</label></div>
             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="pay_allow_bancolombia" value="1" id="pb" {{ $allowBa ? 'checked' : '' }}><label class="form-check-label small" for="pb">🏦 Bancolombia</label></div>
+            @php $allowQr = ($values['pay_allow_qr'] ?? '1') === '1'; $qrImg = $values['pay_qr'] ?? asset('img/pay-qr-breb.jpg'); @endphp
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="pay_allow_qr" value="1" id="pq" {{ $allowQr ? 'checked' : '' }}><label class="form-check-label small" for="pq">📲 QR Bre-B (Bancolombia) — se muestra al elegir Bancolombia</label></div>
+            <div class="row g-2 mt-1 align-items-center">
+                <div class="col-auto">@if($qrImg)<img src="{{ $qrImg }}" style="width:92px;height:92px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;border:1px solid var(--g-line)">@endif</div>
+                <div class="col"><label class="small text-secondary">Reemplazar imagen del QR (JPG/PNG)</label><input type="file" name="pay_qr_image" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm"><div class="small text-secondary mt-1">La <b>llave Bre-B</b> se edita abajo, en el campo “Pagos · Llave Bre-B”.</div></div>
+            </div>
 
             <label class="form-label small d-block mt-3 mb-2">Plan de abonos</label>
             <div class="row g-2">

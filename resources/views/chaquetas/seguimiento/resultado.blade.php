@@ -269,9 +269,30 @@
                         @if($allow['nequi'])<label><input type="radio" name="method" value="nequi"> 📲 Nequi</label>@endif
                         @if($allow['bancolombia'])<label><input type="radio" name="method" value="bancolombia"> 🏦 Bancolombia</label>@endif
                     </div>
-                    @php $nequi = Setting::get('pay_nequi'); $banco = Setting::get('pay_bancolombia'); @endphp
+                    @php
+                        $nequi = Setting::get('pay_nequi');
+                        $banco = Setting::get('pay_bancolombia');
+                        $payQr = Setting::get('pay_qr', asset('img/pay-qr-breb.jpg'));
+                        $brebKey = Setting::get('pay_breb_key', '1033779133');
+                        $qrOn = Setting::get('pay_allow_qr', '1') === '1';
+                    @endphp
                     @if($allow['nequi'] && $nequi)<div class="acct" data-m="nequi">Envía a <b>Nequi:</b> {{ $nequi }}</div>@endif
-                    @if($allow['bancolombia'] && $banco)<div class="acct" data-m="bancolombia">Consigna a <b>Bancolombia:</b> {{ $banco }}</div>@endif
+                    @if($allow['bancolombia'])
+                        <div class="acct" data-m="bancolombia">
+                            @if($banco)<div style="margin-bottom:10px">Consigna a <b>Bancolombia:</b> {{ $banco }}</div>@endif
+                            @if($qrOn && $payQr)
+                                <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #e6e1d4;border-radius:12px;padding:12px">
+                                    <img src="{{ $payQr }}" alt="QR Bre-B Bancolombia" style="width:124px;height:124px;object-fit:contain;border-radius:8px;flex:none">
+                                    <div style="flex:1;min-width:150px;color:#2a2a2a">
+                                        <div style="font-weight:700;font-size:14px">📲 Paga escaneando este QR</div>
+                                        <div style="font-size:12px;color:#7a7a7a;margin:1px 0 6px">Bre-B · Bancolombia</div>
+                                        @if($brebKey)<div style="font-size:13px">Llave: <b>{{ $brebKey }}</b></div>@endif
+                                        <div style="font-size:12px;color:#7a7a7a;margin-top:6px">Abre tu app del banco → <b>Bre-B / Pagar con QR</b> → escanea. Luego <b>sube el comprobante</b> aquí abajo.</div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                     <div class="proof" id="proofBox" style="display:none">
                         <label>Sube la foto del comprobante (captura o foto)</label>
                         <input type="file" name="proof" accept="image/*">

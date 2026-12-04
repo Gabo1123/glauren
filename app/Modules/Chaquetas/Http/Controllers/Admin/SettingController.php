@@ -23,6 +23,7 @@ class SettingController extends Controller
         'wa_auto_reply'      => ['WhatsApp · Mensaje de bienvenida (si NO usas IA)', 'textarea'],
         'pay_nequi'          => ['Pagos · Nequi (número/nombre que ve el estudiante)', 'text'],
         'pay_bancolombia'    => ['Pagos · Bancolombia (cuenta/nombre que ve el estudiante)', 'text'],
+        'pay_breb_key'       => ['Pagos · Llave Bre-B (la que aparece bajo el QR)', 'text'],
         'footer_note'        => ['Texto del pie de página', 'text'],
     ];
 
@@ -46,7 +47,12 @@ class SettingController extends Controller
             'logo_image'      => 'nullable|image|max:4096',
             'banner_image'    => 'nullable|image|max:8192',
             'watermark_image' => 'nullable|image|max:8192',
+            'pay_qr_image'    => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
+        if ($request->hasFile('pay_qr_image')) {
+            $qp = $request->file('pay_qr_image')->store('pagos', 'public');
+            Setting::put('pay_qr', Storage::disk('public')->url($qp));
+        }
         if ($request->hasFile('hero_image')) {
             $path = $request->file('hero_image')->store('home', 'public');
             Setting::put('home_hero_image', Storage::disk('public')->url($path));
@@ -90,6 +96,7 @@ class SettingController extends Controller
         Setting::put('pay_allow_efectivo', $request->boolean('pay_allow_efectivo') ? '1' : '0');
         Setting::put('pay_allow_nequi', $request->boolean('pay_allow_nequi') ? '1' : '0');
         Setting::put('pay_allow_bancolombia', $request->boolean('pay_allow_bancolombia') ? '1' : '0');
+        Setting::put('pay_allow_qr', $request->boolean('pay_allow_qr') ? '1' : '0');
         // Plan de abonos: % al inicio y % al final (día de entrega)
         Setting::put('pay_initial_pct', (string) max(0, min(100, (int) $request->input('pay_initial_pct', 0))));
         Setting::put('pay_final_pct', (string) max(0, min(100, (int) $request->input('pay_final_pct', 50))));
