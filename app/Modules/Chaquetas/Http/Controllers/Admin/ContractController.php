@@ -163,12 +163,15 @@ class ContractController extends Controller
             'document' => 'nullable|string|max:40',
             'city'     => 'nullable|string|max:80',
             'role'     => 'nullable|string|max:40',
-            'phone'    => 'nullable|string|max:40',
+            'phone'    => ['required', 'string', 'max:40', 'regex:/^[\d\s+()-]{7,40}$/'],
             'email'    => 'nullable|email|max:160',
+        ], [
+            'phone.required' => 'El WhatsApp del acudiente es obligatorio: ahí le llega el código para firmar.',
+            'phone.regex'    => 'Escribe un WhatsApp válido (solo números).',
         ]);
         $contract->signers()->create($data);
 
-        return back()->with('ok', 'Firmante agregado. Envíale su enlace para firmar.');
+        return back()->with('ok', 'Firmante agregado. Envíale su enlace para firmar.')->withFragment('firmas');
     }
 
     public function deleteSigner(Contract $contract, \App\Modules\Chaquetas\Models\ContractSigner $signer)

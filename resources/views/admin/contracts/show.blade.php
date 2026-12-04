@@ -646,7 +646,16 @@
                     <td class="small">{{ $sg->city ?: '—' }}</td>
                     <td class="text-secondary small">{{ $sg->role ?: '—' }}</td>
                     <td class="small">{{ $sg->phone ?: '—' }}</td>
-                    <td>{!! $sg->hasSigned() ? '<span class="text-success"><i class="bi bi-check-circle-fill"></i> Firmó</span>' : '<span class="text-warning">Pendiente</span>' !!}</td>
+                    <td>
+                        @if($sg->hasSigned())
+                            <span class="text-success"><i class="bi bi-check-circle-fill"></i> Firmó</span>
+                        @elseif(!$sg->phone)
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-exclamation-triangle-fill"></i> Falta WhatsApp</span>
+                            <div class="small text-secondary">Sin WhatsApp no le llega el código para firmar.</div>
+                        @else
+                            <span class="text-warning">Listo para firmar</span>
+                        @endif
+                    </td>
                     <td class="text-end" style="white-space:nowrap">
                         @if(!$sg->hasSigned() && $sg->phone)
                             <a href="https://wa.me/{{ preg_replace('/\D/','',$sg->phone) }}?text={{ urlencode('Hola '.$sg->name.', firma el contrato de la promoción aquí: '.$sg->signUrl()) }}" target="_blank" class="btn btn-sm" style="background:#25d366;color:#04240f"><i class="bi bi-whatsapp"></i> Enviar enlace</a>
@@ -682,10 +691,11 @@
         <div class="col-md-3"><label class="form-label small">Cédula</label><input type="text" name="document" class="form-control form-control-sm" placeholder="1.234.567.890"></div>
         <div class="col-md-3"><label class="form-label small">Ciudad</label><input type="text" name="city" class="form-control form-control-sm" placeholder="Bogotá"></div>
         <div class="col-md-2"><label class="form-label small">Rol</label><input type="text" name="role" class="form-control form-control-sm" placeholder="Papá / Mamá"></div>
-        <div class="col-md-4"><label class="form-label small">WhatsApp</label><input type="text" name="phone" class="form-control form-control-sm" placeholder="3001234567"></div>
-        <div class="col-md-4"><label class="form-label small">Correo</label><input type="email" name="email" class="form-control form-control-sm" placeholder="correo@ejemplo.com"></div>
+        <div class="col-md-4"><label class="form-label small">WhatsApp <span class="text-warning">*</span></label><input type="text" name="phone" value="{{ old('phone') }}" class="form-control form-control-sm @error('phone') is-invalid @enderror" placeholder="3001234567" required><div class="small text-secondary">Ahí le llega el código para firmar.</div>@error('phone')<div class="small text-danger">{{ $message }}</div>@enderror</div>
+        <div class="col-md-4"><label class="form-label small">Correo</label><input type="email" name="email" value="{{ old('email') }}" class="form-control form-control-sm" placeholder="correo@ejemplo.com"></div>
         <div class="col-md-4"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Agregar firmante</button></div>
     </form>
+    @if($errors->any())<div class="alert alert-danger py-2 px-3 small mt-2 mb-0">{{ $errors->first() }}</div>@endif
     <p class="small text-secondary mt-2 mb-0"><i class="bi bi-info-circle"></i> La <b>cédula</b> y la <b>ciudad</b> se usan automáticamente en el contrato: aparecen en el encabezado del contratante y en el espacio de firma. No tienes que volver a escribirlas.</p>
 </div>
 
