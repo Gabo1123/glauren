@@ -89,6 +89,16 @@ class Contract extends Model
         return $this->students()->count();
     }
 
+    /**
+     * Alumnos con medidas tomadas = la cantidad real que va en el contrato.
+     * Aunque se coticen o registren más, el contrato cuenta a quienes ya
+     * tienen medidas (los confirmados para producción).
+     */
+    public function measuredCount(): int
+    {
+        return $this->students->filter(fn ($s) => $s->hasMeasurements())->count();
+    }
+
     public function studentsPaidCount(): int
     {
         return $this->students()->where('payment_status', 'pagado')->count();

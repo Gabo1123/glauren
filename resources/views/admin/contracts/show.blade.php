@@ -61,6 +61,7 @@
     $stuPaid = $stuAll->where('payment_status','pagado')->count();
     $stuRev  = $stuAll->where('payment_status','en_revision')->count();
     $stuTot  = $stuAll->count();
+    $stuMeasured = $stuAll->filter(fn($s)=>$s->hasMeasurements())->count();
     $stuPend = $stuTot - $stuPaid - $stuRev;
     $payPct  = $stuTot ? round($stuPaid / $stuTot * 100) : 0;
     $eta     = method_exists($contract,'deliveryDate') ? $contract->deliveryDate() : null;
@@ -72,6 +73,7 @@
 <div class="card p-3 mb-3 glance">
     <div class="g-item"><div class="k">Estado</div><div class="v" style="color:var(--g-gold)">{{ $contract->stageLabel() }}</div></div>
     <div class="g-item"><div class="k">Alumnos</div><div class="v">{{ $stuTot }}</div></div>
+    <div class="g-item" title="Alumnos con medidas tomadas — la cantidad real que va en el contrato"><div class="k">En contrato (con medidas)</div><div class="v" style="color:var(--g-gold)">{{ $stuMeasured }}</div></div>
     <div class="g-item"><div class="k">Pagaron</div><div class="v" style="color:var(--g-ok)">{{ $stuPaid }}/{{ $stuTot }} · {{ $payPct }}%</div></div>
     <div class="g-item"><div class="k">Saldo</div><div class="v">{{ $saldo!==null ? $gmoney($saldo) : '—' }}</div></div>
     <div class="g-item"><div class="k">Entrega</div><div class="v">{{ $eta ? $eta->locale('es')->isoFormat('D MMM YYYY') : ($contract->hasDeposit() && !$contract->halfPaid() ? 'Al recibir 50%' : 'Por definir') }}</div></div>
@@ -554,6 +556,7 @@
 
     @if($stuTot)
     <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
+        <span class="badge" style="background:rgba(201,165,75,.18);color:var(--g-gold)" title="Con medidas tomadas = la cantidad que va en el contrato">En contrato (con medidas): {{ $stuMeasured }}</span>
         <span class="badge bg-success">Pagaron: {{ $stuPaid }}</span>
         <span class="badge bg-warning text-dark">En revisión: {{ $stuRev }}</span>
         <span class="badge bg-secondary">Faltan: {{ $stuPend }}</span>
