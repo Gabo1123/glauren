@@ -82,6 +82,13 @@
             <div class="col-md-4"><label class="form-label small">O fecha exacta (opcional)</label><input type="date" name="delivery_date" class="form-control" value="{{ old('delivery_date', optional($contract->delivery_date)->format('Y-m-d')) }}"><div class="small text-secondary mt-1">Si la pones, manda sobre los días hábiles.</div></div>
             <div class="col-12"><label class="form-label small">Valor en letras</label><input type="text" name="total_words" class="form-control" value="{{ old('total_words', $contract->total_words) }}" placeholder="Cinco millones quinientos ochenta y nueve mil pesos"></div>
             <div class="col-12"><label class="form-label small">Detalle y bordados de las prendas (cláusula quinta)</label><textarea name="product_details" class="form-control" rows="6" placeholder="CHAQUETA — Estilo: ... Tela: ... Bordados: Frente..., Manga..., Espalda...">{{ old('product_details', $contract->product_details) }}</textarea></div>
+            <div class="col-12">
+                <input type="hidden" name="show_3d" value="0">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="show_3d" value="1" id="show3d" {{ old('show_3d', $contract->show_3d ?? true) ? 'checked' : '' }}>
+                    <label class="form-check-label small" for="show3d">🧊 Mostrar el <b>modelo 3D</b> a los estudiantes de este contrato <span class="text-secondary">(solo si la prenda tiene modelo cargado)</span></label>
+                </div>
+            </div>
         </div>
 
         <div class="mt-4"><button class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button> <a href="{{ route('admin.contracts.index') }}" class="btn btn-outline-light">Cancelar</a></div>

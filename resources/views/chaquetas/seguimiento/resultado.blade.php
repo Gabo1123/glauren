@@ -332,7 +332,7 @@
     </div>
 
     {{-- Modelo 3D de tu prenda --}}
-    @if($c?->jacketType?->hasModel())
+    @if($c?->jacketType?->hasModel() && ($c->show_3d ?? true))
     <div class="card">
         <h2>🧊 Mira tu modelo en 3D</h2>
         <p class="lead" style="margin:0 0 14px">Explora el estilo <b>{{ $c->jacketType->name }}</b> en 3D: gíralo y míralo por todos lados.</p>

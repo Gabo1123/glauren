@@ -450,7 +450,7 @@ HTML;
 
     private function validated(Request $request, ?int $id): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'school_id'         => 'required|exists:schools,id',
             'jacket_type_id'    => 'nullable|exists:jacket_types,id',
             'default_combo'     => 'nullable|in:'.implode(',', array_keys(\App\Modules\Chaquetas\Models\Student::COMBOS)),
@@ -468,6 +468,11 @@ HTML;
             'delivery_date'     => 'nullable|date',
             'delivery_business_days' => 'nullable|integer|min:1|max:200',
         ]);
+
+        // Mostrar el modelo 3D a los estudiantes (checkbox con hidden 0 + checkbox 1)
+        $data['show_3d'] = $request->boolean('show_3d');
+
+        return $data;
     }
 
     private function nextCode(): string
