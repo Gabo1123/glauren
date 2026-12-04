@@ -325,6 +325,9 @@ class ContractController extends Controller
         $valorCombo = $money($c->combo_value ?: $c->price_per_unit) ?: '[EDITA: valor del combo]';
         $valorTotal = $money($c->contract_total) ?: '[EDITA: valor total en números]';
         $valorLetras = $c->total_words ? e($c->total_words) : '[EDITA: valor total en letras]';
+
+        // Días hábiles de entrega (configurable en el contrato; festivos de Colombia)
+        $dias = (int) ($c->delivery_business_days ?: 35);
         $objeto = $c->objeto ? e($c->objeto) : 'Diseño y confección de [EDITA: cantidad] chaquetas y [EDITA: cantidad] busos para el grado once del '.$colegio.'.';
 
         // Especificaciones de las prendas (cláusula quinta)
@@ -369,7 +372,7 @@ class ContractController extends Controller
 <p>50% al inicio y firma del contrato, y el otro 50% un (1) día antes de la entrega formal.</p>
 
 <h4>CLÁUSULA CUARTA — DURACIÓN DEL CONTRATO</h4>
-<p>Treinta y cinco (35) días hábiles, a partir de la fecha de la firma de este documento, la consignación del primer 50% y la entrega de los diseños y nombres de los bordados.</p>
+<p>{$dias} días hábiles (calculados según el calendario de festivos de Colombia), contados a partir de la consignación del primer 50%, la firma de este documento y la entrega de los diseños y nombres de los bordados; de estos tres, a partir del último que ocurra.</p>
 
 <h4>CLÁUSULA QUINTA — OBLIGACIONES DEL CONTRATISTA</h4>
 <p>El Contratista se obliga a la creación de las prendas de prom con las siguientes características:</p>

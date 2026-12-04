@@ -283,9 +283,48 @@ class Contract extends Model
         return $students->count() > 0 && $students->every(fn ($s) => $s->payment_status === 'pagado');
     }
 
+    /** ¿Ya se recibió al menos el 50% del valor del contrato? (dispara el conteo de entrega) */
+    public function halfPaid(): bool
+    {
+        $received = (float) $this->deposit_paid;
+        if ($received <= 0) {
+            return false;
+        }
+        $total = (float) ($this->contract_total ?: $this->totalValue());
+        if ($total > 0) {
+            return $received >= ($total * 0.5) - 1; // tolerancia de redondeo
+        }
+
+        // Sin valor total conocido: basta con que el anticipo acordado esté pagado
+        return $this->hasDeposit() && $received >= (float) $this->deposit_amount;
+    }
+
     /**
-     * Fecha de entrega. Usa la fecha manual si existe; si no, calcula
-     * los días hábiles colombianos (con festivos) desde la firma del contrato.
+     * Fecha en la que arranca el conteo de días hábiles para la entrega.
+     * Según el contrato (cláusula cuarta) el plazo corre desde la consignación
+     * del primer 50%. Si el contrato no usa anticipo, se cuenta desde la firma.
+     */
+    public function deliveryCountStart(): ?\Carbon\Carbon
+    {
+        $toCarbon = fn ($v) => $v instanceof \Carbon\Carbon ? $v : \Carbon\Carbon::parse($v);
+
+        // 1) Disparador principal: el 50% recibido
+        if ($this->deposit_paid_at && $this->halfPaid()) {
+            return $toCarbon($this->deposit_paid_at);
+        }
+        // 2) Contratos sin anticipo: comportamiento anterior (desde la firma)
+        if (! $this->hasDeposit()) {
+            return ($this->signed_at ?? $this->created_at) ? $toCarbon($this->signed_at ?? $this->created_at) : null;
+        }
+
+        // 3) Hay anticipo pero aún no llega el 50% → el conteo no ha empezado
+        return null;
+    }
+
+    /**
+     * Fecha de entrega. Usa la fecha manual si existe; si no, calcula los días
+     * hábiles colombianos (con festivos) desde que se recibe el 50%. Devuelve
+     * null si el 50% todavía no ha ingresado (la entrega aún no tiene fecha firme).
      */
     public function deliveryDate(): ?\Carbon\Carbon
     {
@@ -294,7 +333,7 @@ class Contract extends Model
                 ? $this->delivery_date
                 : \Carbon\Carbon::parse($this->delivery_date);
         }
-        $start = $this->signed_at ?? $this->created_at;
+        $start = $this->deliveryCountStart();
         if (! $start) {
             return null;
         }

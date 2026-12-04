@@ -74,7 +74,7 @@
     <div class="g-item"><div class="k">Alumnos</div><div class="v">{{ $stuTot }}</div></div>
     <div class="g-item"><div class="k">Pagaron</div><div class="v" style="color:var(--g-ok)">{{ $stuPaid }}/{{ $stuTot }} · {{ $payPct }}%</div></div>
     <div class="g-item"><div class="k">Saldo</div><div class="v">{{ $saldo!==null ? $gmoney($saldo) : '—' }}</div></div>
-    <div class="g-item"><div class="k">Entrega</div><div class="v">{{ $eta ? $eta->locale('es')->isoFormat('D MMM YYYY') : 'Por definir' }}</div></div>
+    <div class="g-item"><div class="k">Entrega</div><div class="v">{{ $eta ? $eta->locale('es')->isoFormat('D MMM YYYY') : ($contract->hasDeposit() && !$contract->halfPaid() ? 'Al recibir 50%' : 'Por definir') }}</div></div>
     <div class="g-item"><div class="k">Firmas</div><div class="v">{{ $signTot ? $signedN.'/'.$signTot : '—' }}</div></div>
 </div>
 
