@@ -16,6 +16,7 @@
         @if($schoolWa)
             <a href="https://wa.me/{{ $schoolWa }}?text={{ urlencode('Hola '.$contract->school->name.'! Tu promoción (contrato '.$contract->code.') va en la etapa: '.$contract->stageLabel().'. Míralo aquí: '.route('portal.login')) }}" target="_blank" rel="noopener" class="btn btn-sm" style="background:#25d366;color:#04240f;font-weight:600"><i class="bi bi-whatsapp"></i> Avisar al colegio</a>
         @endif
+        <button type="button" class="btn btn-sm btn-success" onclick="var j=document.getElementById('joinForm');if(j){j.classList.remove('d-none');document.getElementById('alumnos').scrollIntoView();}"><i class="bi bi-qr-code"></i> Compartir registro</button>
         <a href="{{ route('admin.contracts.contract', $contract) }}" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-text"></i> Contrato / Firma</a>
         <a href="{{ route('admin.contracts.edit', $contract) }}" class="btn btn-outline-light btn-sm"><i class="bi bi-pencil"></i> Editar</a>
         <form method="POST" action="{{ route('admin.contracts.destroy', $contract) }}" onsubmit="return confirm('¿Eliminar contrato?')">@csrf @method('DELETE')<button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button></form>
@@ -54,8 +55,51 @@
     <div class="small text-secondary mt-2"><i class="bi bi-signpost-2"></i> {{ $nextHint }}</div>
 </div>
 
+{{-- Resumen de un vistazo --}}
+@php
+    $stuAll  = $contract->students;
+    $stuPaid = $stuAll->where('payment_status','pagado')->count();
+    $stuRev  = $stuAll->where('payment_status','en_revision')->count();
+    $stuTot  = $stuAll->count();
+    $stuPend = $stuTot - $stuPaid - $stuRev;
+    $payPct  = $stuTot ? round($stuPaid / $stuTot * 100) : 0;
+    $eta     = method_exists($contract,'deliveryDate') ? $contract->deliveryDate() : null;
+    $signedN = $contract->signers->whereNotNull('signed_at')->count();
+    $signTot = $contract->signers->count();
+    $gmoney  = fn($v)=>'$'.number_format((float)$v,0,',','.');
+    $saldo   = method_exists($contract,'totalValue') ? max(0,$contract->totalValue()-$contract->paidValue()) : null;
+@endphp
+<div class="card p-3 mb-3 glance">
+    <div class="g-item"><div class="k">Estado</div><div class="v" style="color:var(--g-gold)">{{ $contract->stageLabel() }}</div></div>
+    <div class="g-item"><div class="k">Alumnos</div><div class="v">{{ $stuTot }}</div></div>
+    <div class="g-item"><div class="k">Pagaron</div><div class="v" style="color:var(--g-ok)">{{ $stuPaid }}/{{ $stuTot }} · {{ $payPct }}%</div></div>
+    <div class="g-item"><div class="k">Saldo</div><div class="v">{{ $saldo!==null ? $gmoney($saldo) : '—' }}</div></div>
+    <div class="g-item"><div class="k">Entrega</div><div class="v">{{ $eta ? $eta->locale('es')->isoFormat('D MMM YYYY') : 'Por definir' }}</div></div>
+    <div class="g-item"><div class="k">Firmas</div><div class="v">{{ $signTot ? $signedN.'/'.$signTot : '—' }}</div></div>
+</div>
+
+{{-- Menú de secciones (fijo) --}}
+<div class="sec-nav" id="secNav">
+    <a href="#resumen">Resumen</a>
+    <a href="#alumnos">Alumnos ({{ $stuTot }})</a>
+    @if($contract->jacketType)<a href="#prodSheet">Materiales</a>@endif
+    <a href="#fotos">Fotos</a>
+    <a href="#firmas">Firmas</a>
+    <a href="#mensajes">Mensajes</a>
+</div>
+
 <style>
     .cflow{ display:flex; align-items:center; }
+    .glance{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+    @media(max-width:820px){ .glance{ grid-template-columns:repeat(3,1fr); } }
+    @media(max-width:480px){ .glance{ grid-template-columns:repeat(2,1fr); } }
+    .glance .g-item{ background:var(--g-surface-2); border:1px solid var(--g-line); border-radius:10px; padding:9px 12px; }
+    .glance .k{ font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--g-muted); }
+    .glance .v{ font-family:var(--g-font-display); font-weight:700; font-size:17px; line-height:1.15; margin-top:2px; }
+    .sec-nav{ position:sticky; top:0; z-index:25; display:flex; gap:6px; flex-wrap:wrap; background:var(--g-ink); padding:9px 0; margin-bottom:6px; border-bottom:1px solid var(--g-line); }
+    .sec-nav a{ font-size:13px; color:var(--g-muted); text-decoration:none; padding:6px 13px; border-radius:999px; border:1px solid var(--g-line); white-space:nowrap; transition:var(--g-t); }
+    .sec-nav a:hover,.sec-nav a.on{ color:#1a1405; background:var(--g-gold); border-color:var(--g-gold); }
+    .sec-anchor{ scroll-margin-top:60px; }
     .cflow-step{ display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0; }
     .cflow-dot{ width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-family:var(--g-font-display); font-weight:800; font-size:14px; background:var(--g-surface-3); color:var(--g-muted); border:2px solid var(--g-line); }
     .cflow-lbl{ font-size:11px; color:var(--g-muted); text-transform:uppercase; letter-spacing:.04em; text-align:center; white-space:nowrap; }
@@ -79,7 +123,7 @@
 @endif
 
 {{-- Resumen financiero --}}
-<div class="card p-4 mb-4">
+<div class="card p-4 mb-4 sec-anchor" id="resumen">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div class="g-card__title mb-0" style="color:var(--g-gold)"><i class="bi bi-cash-stack"></i> Resumen financiero</div>
         <div class="d-flex gap-2 flex-wrap">
@@ -266,7 +310,7 @@
     }
     $GMETA = \App\Modules\Chaquetas\Models\Student::GARMENTS;
 @endphp
-<div class="card p-4 mt-4" id="prodSheet">
+<div class="card p-4 mt-4 sec-anchor" id="prodSheet">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div class="g-card__title mb-0" style="color:var(--g-gold)"><i class="bi bi-rulers"></i> Materiales a comprar @if($contract->jacketType)· {{ $contract->jacketType->name }}@endif</div>
         <button type="button" onclick="window.print()" class="btn btn-outline-light btn-sm no-print"><i class="bi bi-printer"></i> Imprimir</button>
@@ -428,7 +472,7 @@
 </script>
 @endif
 
-<div class="card p-4 mt-4">
+<div class="card p-4 mt-4 sec-anchor" id="fotos">
     <div class="g-card__title" style="color:var(--g-gold)">Fotos del proceso (las ve el alumno y el colegio)</div>
     <form method="POST" action="{{ route('admin.contracts.photos.store', $contract) }}" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
         @csrf
@@ -454,7 +498,7 @@
     @endif
 </div>
 
-<div class="card p-3 mt-4">
+<div class="card p-3 mt-4 sec-anchor" id="alumnos">
     <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
         <h5 class="mb-0">Alumnos <span class="text-secondary">({{ $contract->students->count() }})</span></h5>
         <div class="d-flex gap-2 flex-wrap">
@@ -507,12 +551,21 @@
         </div>
         <div class="small text-secondary mt-2">Descarga primero la <a href="{{ route('admin.students.template', $contract) }}">plantilla</a>, llénala en Excel y súbela. Los documentos repetidos se omiten.</div>
     </form>
+
+    @if($stuTot)
+    <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
+        <span class="badge bg-success">Pagaron: {{ $stuPaid }}</span>
+        <span class="badge bg-warning text-dark">En revisión: {{ $stuRev }}</span>
+        <span class="badge bg-secondary">Faltan: {{ $stuPend }}</span>
+        <input type="text" id="stuSearch" class="form-control form-control-sm ms-auto" style="max-width:260px" placeholder="🔎 Buscar por nombre o documento…" oninput="(function(q){document.querySelectorAll('#stuTable tr.stu-row').forEach(function(r){r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';});})(this.value.toLowerCase())">
+    </div>
+    @endif
     <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table align-middle mb-0" id="stuTable">
             <thead><tr><th>Documento</th><th>Nombre</th><th>Sexo</th><th>Talla</th><th>Medidas</th><th>Pago</th><th>WhatsApp / Avisos</th><th></th></tr></thead>
             <tbody>
             @forelse($contract->students as $st)
-                <tr>
+                <tr class="stu-row">
                     <td><code>{{ $st->document }}</code></td>
                     <td>{{ $st->name }} @if($st->nickname)<span class="text-secondary small">({{ $st->nickname }})</span>@endif</td>
                     <td class="text-secondary">{{ $st->gender ?? '—' }}</td>
@@ -551,7 +604,7 @@
 </div>
 
 {{-- Firmantes del contrato --}}
-<div class="card p-3 mt-4">
+<div class="card p-3 mt-4 sec-anchor" id="firmas">
     @php $signed = $contract->signers->where('signed_at','!=',null)->count(); $totalSign = $contract->signers->count(); @endphp
     <h5 class="mb-2"><i class="bi bi-pen"></i> Firmantes del contrato @if($totalSign)<span class="badge {{ $signed===$totalSign ? 'bg-success' : 'bg-warning text-dark' }}">{{ $signed }}/{{ $totalSign }} firmaron</span>@endif</h5>
     <p class="small text-secondary">Agrega los acudientes que deben firmar (papá, mamá, etc.). Cada uno recibe su <b>enlace único</b> y firma con un código por WhatsApp.</p>
@@ -632,7 +685,7 @@
 </div>
 
 {{-- Mensajes con el colegio --}}
-<div class="card p-3 mt-4">
+<div class="card p-3 mt-4 sec-anchor" id="mensajes">
     <h5 class="mb-3"><i class="bi bi-chat-dots"></i> Mensajes con el colegio</h5>
     <div class="d-flex flex-column gap-2 mb-3" style="max-height:340px;overflow-y:auto">
         @forelse($messages as $m)
@@ -659,6 +712,18 @@
         if (box && window.QRCode) {
             new QRCode(box, { text: @json($joinUrl), width: 130, height: 130, colorDark:'#111', colorLight:'#fff' });
         }
+    })();
+
+    // Resalta el menú de secciones según lo que se esté viendo
+    (function(){
+        var nav = document.getElementById('secNav'); if(!nav || !('IntersectionObserver' in window)) return;
+        var links = {}; nav.querySelectorAll('a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+        var io = new IntersectionObserver(function(entries){
+            entries.forEach(function(e){
+                if(e.isIntersecting){ Object.values(links).forEach(function(x){x.classList.remove('on');}); if(links[e.target.id]) links[e.target.id].classList.add('on'); }
+            });
+        }, { rootMargin:'-55px 0px -70% 0px', threshold:0 });
+        document.querySelectorAll('.sec-anchor[id]').forEach(function(s){ io.observe(s); });
     })();
 </script>
 @endsection
