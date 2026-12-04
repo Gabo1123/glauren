@@ -33,6 +33,7 @@
                 <td>
                     @php $ic = ['efectivo'=>'💵','nequi'=>'📲','bancolombia'=>'🏦']; @endphp
                     <span class="badge bg-secondary">{{ $ic[$s->payment_method] ?? '' }} {{ $s->methodLabel() }}</span>
+                    <div class="mt-1"><span class="badge {{ $s->payment_part === 'final' ? 'bg-primary' : 'bg-warning text-dark' }}">{{ $s->partLabel() }}</span></div>
                 </td>
                 <td>
                     @if($s->proofUrl())

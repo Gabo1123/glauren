@@ -248,11 +248,12 @@
                 <div class="note err-note">@foreach($declareErrors as $e){{ $e }}<br>@endforeach</div>
             @endif
 
+            @php $half = $payTotal > 0 ? round($payTotal * 0.5) : 0; @endphp
             <div class="pay">
                 <div>
                     <span class="badge pend">Pago pendiente</span>
-                    <div class="big-price">${{ number_format($finalAmt, 0, ',', '.') }}</div>
-                    <div class="note">Plan: <b>{{ $initPct }}%</b> al inicio (nada para empezar) · <b>{{ $finalPct }}%</b> el día de la entrega.</div>
+                    <div class="big-price">${{ number_format($payTotal, 0, ',', '.') }}</div>
+                    <div class="note">Se paga en <b>dos partes</b>: <b>50% ({{ $half ? '$'.number_format($half,0,',','.') : '—' }})</b> como primer abono y el otro <b>50%</b> antes de la entrega.</div>
                 </div>
                 <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('pay.start', ['student' => $student->id]) }}" class="btn">Pagar en línea →</a>
             </div>
@@ -264,6 +265,12 @@
                     @csrf
                     <input type="hidden" name="student_id" value="{{ $student->id }}">
                     <input type="hidden" name="document" value="{{ $student->document }}">
+                    <div class="paybox-t" style="font-size:13px;margin-bottom:8px">¿Qué pago estás registrando?</div>
+                    <div class="methods">
+                        <label><input type="radio" name="payment_part" value="primer" checked> 1️⃣ Primer abono — 50%@if($half) <b>(${{ number_format($half,0,',','.') }})</b>@endif</label>
+                        <label><input type="radio" name="payment_part" value="final"> 2️⃣ Pago final — 50%@if($half) <b>(${{ number_format($half,0,',','.') }})</b>@endif</label>
+                    </div>
+                    <div class="paybox-t" style="font-size:13px;margin:12px 0 8px">¿Cómo pagaste?</div>
                     <div class="methods">
                         @if($allow['efectivo'])<label><input type="radio" name="method" value="efectivo"> 💵 Efectivo (el día de la entrega)</label>@endif
                         @if($allow['nequi'])<label><input type="radio" name="method" value="nequi"> 📲 Nequi</label>@endif

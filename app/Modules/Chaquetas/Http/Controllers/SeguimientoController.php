@@ -101,8 +101,9 @@ class SeguimientoController extends Controller
 
         $proofRules = 'image|mimes:jpg,jpeg,png,webp|mimetypes:image/jpeg,image/png,image/webp|max:5120';
         $rules = [
-            'method' => 'required|in:'.implode(',', $allowed),
-            'proof'  => 'nullable|'.$proofRules,
+            'method'       => 'required|in:'.implode(',', $allowed),
+            'payment_part' => 'nullable|in:primer,final',
+            'proof'        => 'nullable|'.$proofRules,
         ];
         // Comprobante obligatorio en transferencias
         if (in_array($request->input('method'), ['nequi', 'bancolombia'], true)) {
@@ -125,6 +126,7 @@ class SeguimientoController extends Controller
         $update = [
             'payment_status'      => 'en_revision',
             'payment_method'      => $request->input('method'),
+            'payment_part'        => $request->input('payment_part') ?: 'primer',
             'payment_declared_at' => now(),
         ];
         if ($request->hasFile('proof')) {

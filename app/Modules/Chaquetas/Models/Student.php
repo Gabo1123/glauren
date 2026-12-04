@@ -152,7 +152,7 @@ class Student extends Model
         'parent_name', 'parent_phone',
         'size', 'combo', 'measurements', 'items', 'talle_length', 'sleeve_length', 'chest', 'waist', 'hip',
         'payment_status', 'amount', 'rapyd_checkout_id', 'paid_at',
-        'payment_method', 'payment_proof', 'payment_declared_at',
+        'payment_method', 'payment_part', 'payment_proof', 'payment_declared_at',
     ];
 
     protected function casts(): array
@@ -199,6 +199,12 @@ class Student extends Model
             'nequi'       => 'Nequi',
             'bancolombia' => 'Bancolombia',
         ][$this->payment_method] ?? '—';
+    }
+
+    /** Qué abono reporta el estudiante: primer 50% o pago final. */
+    public function partLabel(): string
+    {
+        return ['primer' => 'Primer abono (50%)', 'final' => 'Pago final (50%)'][$this->payment_part] ?? 'Pago';
     }
 
     public function hasMeasurements(): bool
