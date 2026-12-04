@@ -283,10 +283,16 @@ class Contract extends Model
         return $students->count() > 0 && $students->every(fn ($s) => $s->payment_status === 'pagado');
     }
 
+    /** Dinero efectivamente recibido: anticipo del colegio + pagos de los alumnos. */
+    public function receivedValue(): float
+    {
+        return (float) $this->deposit_paid + $this->paidValue();
+    }
+
     /** ¿Ya se recibió al menos el 50% del valor del contrato? (dispara el conteo de entrega) */
     public function halfPaid(): bool
     {
-        $received = (float) $this->deposit_paid;
+        $received = $this->receivedValue();
         if ($received <= 0) {
             return false;
         }
@@ -296,29 +302,33 @@ class Contract extends Model
         }
 
         // Sin valor total conocido: basta con que el anticipo acordado esté pagado
-        return $this->hasDeposit() && $received >= (float) $this->deposit_amount;
+        return $this->hasDeposit() && (float) $this->deposit_paid >= (float) $this->deposit_amount;
     }
 
     /**
      * Fecha en la que arranca el conteo de días hábiles para la entrega.
-     * Según el contrato (cláusula cuarta) el plazo corre desde la consignación
-     * del primer 50%. Si el contrato no usa anticipo, se cuenta desde la firma.
+     * Según el contrato (cláusula cuarta) el plazo corre una vez entra el primer 50%.
+     * Devuelve null mientras no se haya recibido ese 50%: la entrega aún no tiene fecha firme.
      */
     public function deliveryCountStart(): ?\Carbon\Carbon
     {
         $toCarbon = fn ($v) => $v instanceof \Carbon\Carbon ? $v : \Carbon\Carbon::parse($v);
 
-        // 1) Disparador principal: el 50% recibido
-        if ($this->deposit_paid_at && $this->halfPaid()) {
-            return $toCarbon($this->deposit_paid_at);
-        }
-        // 2) Contratos sin anticipo: comportamiento anterior (desde la firma)
-        if (! $this->hasDeposit()) {
-            return ($this->signed_at ?? $this->created_at) ? $toCarbon($this->signed_at ?? $this->created_at) : null;
+        if (! $this->halfPaid()) {
+            return null;
         }
 
-        // 3) Hay anticipo pero aún no llega el 50% → el conteo no ha empezado
-        return null;
+        // Ya entró el 50%: contamos desde el evento más tardío entre la firma y la
+        // consignación del anticipo (lo que marque realmente el arranque del taller).
+        $anchors = array_filter([$this->signed_at, $this->deposit_paid_at]);
+        if (! $anchors) {
+            $anchors = array_filter([$this->created_at]);
+        }
+        if (! $anchors) {
+            return null;
+        }
+
+        return collect($anchors)->map($toCarbon)->sort()->last();
     }
 
     /**

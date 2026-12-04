@@ -51,10 +51,14 @@
     <div class="pc-hero-act">
         @if($needSign)
             <a href="{{ route('contrato.firmar', $contract->sign_token) }}" class="pc-btn gold"><i class="bi bi-pen"></i> Firmar contrato</a>
+        @elseif($contract->isSigned())
+            <a href="{{ route('portal.contract.doc', $contract) }}" target="_blank" class="pc-btn gold"><i class="bi bi-patch-check-fill"></i> Ver contrato firmado</a>
         @endif
-        <a href="#mensajes" data-go="mensajes" class="pc-btn"><i class="bi bi-chat-dots"></i> Escribir a G'Lauren</a>
         <a href="#alumnos" data-go="alumnos" class="pc-btn"><i class="bi bi-qr-code"></i> Registrar alumnos</a>
-        <a href="{{ route('portal.contract.doc', $contract) }}" target="_blank" class="pc-btn"><i class="bi bi-file-earmark-text"></i> Ver contrato</a>
+        <a href="#mensajes" data-go="mensajes" class="pc-btn"><i class="bi bi-chat-dots"></i> Escribir a G'Lauren</a>
+        @unless($contract->isSigned())
+            <a href="{{ route('portal.contract.doc', $contract) }}" target="_blank" class="pc-btn"><i class="bi bi-file-earmark-text"></i> Ver contrato</a>
+        @endunless
     </div>
 </div>
 
@@ -82,7 +86,31 @@
 </nav>
 
 <div class="pc-pane" data-pane="resumen">
-@php $gIdx = $contract->stageIndex(); @endphp
+{{-- Banner de etapa: cambia de color y mensaje según dónde va el pedido --}}
+@php
+    $stageMeta = [
+        'cotizado'        => ['t' => 'Cotización en revisión', 'd' => 'Estamos afinando la propuesta de tu promoción.',        'e' => '📝', 'a' => '#c9a54b', 'bg' => 'rgba(201,165,75,.10)', 'bd' => 'rgba(201,165,75,.35)'],
+        'aprobado'        => ['t' => 'Propuesta aprobada',     'd' => '¡Listo para arrancar! Registra a tus alumnos y firma el contrato.', 'e' => '✅', 'a' => '#c9a54b', 'bg' => 'rgba(201,165,75,.10)', 'bd' => 'rgba(201,165,75,.35)'],
+        'toma_medidas'    => ['t' => 'Toma de medidas',        'd' => 'Nuestro equipo está registrando las medidas de cada estudiante.', 'e' => '📏', 'a' => '#4ea1ff', 'bg' => 'rgba(78,161,255,.10)',  'bd' => 'rgba(78,161,255,.35)'],
+        'en_produccion'   => ['t' => 'En producción',          'd' => '¡Manos a la obra! Estamos confeccionando las chaquetas.',        'e' => '🧵', 'a' => '#4ea1ff', 'bg' => 'rgba(78,161,255,.10)',  'bd' => 'rgba(78,161,255,.35)'],
+        'control_calidad' => ['t' => 'Control de calidad',     'd' => 'Revisamos cada prenda al detalle antes de entregarla.',          'e' => '🔍', 'a' => '#4ea1ff', 'bg' => 'rgba(78,161,255,.10)',  'bd' => 'rgba(78,161,255,.35)'],
+        'listo'           => ['t' => '¡Pedido listo!',         'd' => 'Tus chaquetas están terminadas y listas para la entrega.',       'e' => '🎁', 'a' => '#25d366', 'bg' => 'rgba(37,211,102,.10)',  'bd' => 'rgba(37,211,102,.35)'],
+        'entregado'       => ['t' => '¡Entregado!',            'd' => 'Gracias por confiar en Glauren. ¡Que las disfruten! 🎉',          'e' => '🎓', 'a' => '#25d366', 'bg' => 'rgba(37,211,102,.10)',  'bd' => 'rgba(37,211,102,.35)'],
+    ];
+    $sm = $stageMeta[$contract->production_status] ?? $stageMeta['cotizado'];
+    $gIdx = $contract->stageIndex();
+    $smPct = (int) round(($gIdx + 1) / max(1, $stTotal) * 100);
+@endphp
+<div style="background:{{ $sm['bg'] }};border:1px solid {{ $sm['bd'] }};border-left:4px solid {{ $sm['a'] }};border-radius:var(--g-r);padding:18px 22px;margin-bottom:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div style="font-size:40px;line-height:1">{{ $sm['e'] }}</div>
+    <div style="flex:1;min-width:200px">
+        <div style="font-family:var(--g-font-label);text-transform:uppercase;font-size:10.5px;letter-spacing:.16em;color:{{ $sm['a'] }}">Paso {{ $gIdx + 1 }} de {{ $stTotal }} · {{ $smPct }}%</div>
+        <div style="font-family:var(--g-font-display);font-size:22px;letter-spacing:.01em;color:var(--g-bone);margin:1px 0 2px">{{ $sm['t'] }}</div>
+        <div style="color:var(--g-muted);font-size:13.5px">{{ $sm['d'] }}</div>
+        <div style="height:6px;background:var(--g-surface-2);border-radius:99px;overflow:hidden;margin-top:10px;max-width:420px"><div style="height:100%;width:{{ $smPct }}%;background:{{ $sm['a'] }};transition:width .4s"></div></div>
+    </div>
+</div>
+
 @include('partials.guia', ['guide' => 'portal_colegio', 'at' => $contract->production_status === 'entregado' ? 99 : $gIdx, 'compact' => true])
 
 {{-- Firma pendiente --}}
@@ -409,25 +437,61 @@
             <div style="color:var(--g-muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Falta pagar</div>
         </div>
     </div>
-    @php $faltan = $contract->students->filter(fn($s)=>!in_array($s->payment_status,['pagado','en_revision'],true)); @endphp
-    @if($faltan->count())
-        <div style="font-size:13px;color:var(--g-muted);margin-bottom:6px">Aún no han pagado. Toca un nombre para recordarle por WhatsApp (si tiene celular registrado, le llega directo):</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px">
-            @foreach($faltan as $s)
-                @php
-                    $digits = preg_replace('/\D/', '', (string) $s->phone);
-                    if (strlen($digits) === 10) { $digits = '57'.$digits; }
-                    $msg = '¡Hola '.\Illuminate\Support\Str::of($s->name)->explode(' ')->first().'! 👋 Te recordamos el pago de tu chaqueta de la promoción '.$school->name.'. '
-                        .'Entra con tu número de documento aquí y paga o sube tu comprobante: '.route('seguimiento').' ¡Gracias! 🧥';
-                    $waUrl = 'https://wa.me/'.($digits ?: '').'?text='.rawurlencode($msg);
-                @endphp
-                <a href="{{ $waUrl }}" target="_blank" rel="noopener" title="Recordarle por WhatsApp{{ $digits ? '' : ' (elige el contacto)' }}" class="remind">
-                    <i class="bi bi-whatsapp"></i> {{ $s->nickname ?: $s->name }} <span>Recordar</span>
-                </a>
-            @endforeach
-        </div>
+    @php $faltanN = $contract->students->filter(fn($s)=>!in_array($s->payment_status,['pagado','en_revision'],true))->count(); @endphp
+    @if($contract->students->isEmpty())
+        <p style="color:var(--g-muted);font-size:14px;margin:0">Aún no hay alumnos registrados. Agrégalos en la pestaña <a href="#alumnos" data-go="alumnos" style="color:var(--g-gold)">Alumnos</a>.</p>
     @else
-        <div style="color:var(--g-ok);font-size:14px"><i class="bi bi-check-circle-fill"></i> ¡Todos al día! 🎉</div>
+        <div style="font-size:13px;color:var(--g-muted);margin-bottom:12px">
+            @if($faltanN)
+                Toca <b style="color:var(--g-bone)">Recordar</b> para enviarle el pago por WhatsApp (si tiene celular registrado, le llega directo; si no, eliges el contacto).
+            @else
+                <span style="color:var(--g-ok)"><i class="bi bi-check-circle-fill"></i> ¡Todos al día! 🎉</span>
+            @endif
+        </div>
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:14px">
+                <thead>
+                    <tr style="text-align:left;color:var(--g-muted);font-family:var(--g-font-label);text-transform:uppercase;font-size:11px;letter-spacing:.06em">
+                        <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Estudiante</th>
+                        <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Estado de pago</th>
+                        <th style="padding:9px 8px;border-bottom:1px solid var(--g-line);text-align:right">Recordar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($contract->students->sortBy(fn($s)=>$s->isPaid() ? 2 : ($s->isUnderReview() ? 1 : 0)) as $s)
+                        @php
+                            $digits = preg_replace('/\D/', '', (string) $s->phone);
+                            if (strlen($digits) === 10) { $digits = '57'.$digits; }
+                            $msg = '¡Hola '.\Illuminate\Support\Str::of($s->name)->explode(' ')->first().'! 👋 Te recordamos el pago de tu chaqueta de la promoción '.$school->name.'. '
+                                .'Entra con tu número de documento aquí y paga o sube tu comprobante: '.route('seguimiento').' ¡Gracias! 🧥';
+                            $waUrl = 'https://wa.me/'.($digits ?: '').'?text='.rawurlencode($msg);
+                        @endphp
+                        <tr>
+                            <td style="padding:10px 8px;border-bottom:1px solid var(--g-line)">
+                                <div style="font-weight:600">{{ $s->name }}</div>
+                                @if($s->nickname)<div style="color:var(--g-muted);font-size:12px">{{ $s->nickname }}</div>@endif
+                            </td>
+                            <td style="padding:10px 8px;border-bottom:1px solid var(--g-line)">
+                                @if($s->isPaid())
+                                    <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(37,211,102,.12);color:var(--g-ok);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-check-circle-fill"></i> Pagó</span>
+                                @elseif($s->isUnderReview())
+                                    <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(224,164,34,.12);color:var(--g-warn);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-clock-history"></i> En revisión</span>
+                                @else
+                                    <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,74,61,.1);color:#ff6b60;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-x-circle"></i> Falta pagar</span>
+                                @endif
+                            </td>
+                            <td style="padding:10px 8px;border-bottom:1px solid var(--g-line);text-align:right">
+                                @if($s->isPaid())
+                                    <span style="color:var(--g-muted);font-size:13px">—</span>
+                                @else
+                                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:#25d366;color:#04240f;text-decoration:none;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:8px;white-space:nowrap"><i class="bi bi-whatsapp"></i> Recordar</a>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
 </section>
 

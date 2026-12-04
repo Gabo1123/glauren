@@ -83,8 +83,8 @@
 @endphp
 
 @if(!$contracts->isEmpty())
-{{-- Ranking + % de pagos + acciones --}}
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+{{-- % de pagos --}}
+<div style="margin-bottom:24px">
     {{-- % pagos --}}
     <div style="background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r);padding:20px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -95,20 +95,6 @@
             <div style="height:100%;width:{{ $stats['pay_pct'] }}%;background:var(--g-ok)"></div>
         </div>
         <div style="color:var(--g-muted);font-size:12px;margin-top:8px">{{ $stats['paid'] }} de {{ $stats['students'] }} estudiantes al día</div>
-    </div>
-    {{-- Ranking --}}
-    <div style="background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r);padding:20px;display:flex;align-items:center;gap:16px">
-        <div style="font-size:34px">🏆</div>
-        <div>
-            @if($rank)
-                <div style="font-family:var(--g-font-display);font-size:26px;line-height:1">#{{ $rank['pos'] }} <span style="color:var(--g-muted);font-size:15px">de {{ $rank['total'] }}</span></div>
-                <div style="color:var(--g-muted);font-size:12px">en el ranking de colegios · {{ $rank['votes'] }} votos</div>
-                <a href="{{ route('ranking') }}" target="_blank" style="color:var(--g-gold);font-size:12px;text-decoration:none">Ver ranking →</a>
-            @else
-                <div style="font-family:var(--g-font-display);font-size:18px">Ranking de colegios</div>
-                <a href="{{ route('ranking') }}" target="_blank" style="color:var(--g-gold);font-size:12px;text-decoration:none">Ver ranking →</a>
-            @endif
-        </div>
     </div>
 </div>
 
