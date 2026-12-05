@@ -91,6 +91,7 @@
     <a href="#alumnos">Alumnos ({{ $stuTot }})</a>
     @if($contract->jacketType)<a href="#prodSheet">Materiales</a>@endif
     <a href="#fotos">Fotos</a>
+    <a href="#muro">Muro</a>
     <a href="#firmas">Firmas</a>
     <a href="#mensajes">Mensajes</a>
 </div>
@@ -633,6 +634,33 @@
             </tbody>
         </table>
     </div>
+</div>
+
+{{-- Muro: lo que comparten los estudiantes --}}
+<div class="card p-3 mt-4 sec-anchor" id="muro">
+    <h5 class="mb-2"><i class="bi bi-chat-heart"></i> Lo que comparten los estudiantes @if($wallPosts->count())<span class="badge bg-secondary">{{ $wallPosts->count() }}</span>@endif</h5>
+    <p class="small text-secondary">Publicaciones del muro del curso (portal del estudiante). Lo mismo que ve el colegio.</p>
+    @if($wallPosts->isEmpty())
+        <p class="small text-secondary mb-0">Todavía no hay publicaciones de los estudiantes.</p>
+    @else
+        <div class="row g-3">
+            @foreach($wallPosts as $p)
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="h-100" style="background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:10px;overflow:hidden">
+                        @if($p->photoUrl())<img src="{{ $p->photoUrl() }}" alt="" style="width:100%;height:180px;object-fit:cover;display:block">@endif
+                        <div class="p-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <b class="small">{{ $p->student?->name ?? 'Estudiante' }}</b>
+                                <span class="text-secondary" style="font-size:11px">{{ $p->created_at?->locale('es')->isoFormat('D MMM') }}</span>
+                            </div>
+                            @if($p->body)<div class="small text-secondary mt-1">{{ $p->body }}</div>@endif
+                            <div class="text-secondary mt-1" style="font-size:11px"><i class="bi bi-heart-fill text-danger"></i> {{ $p->likes_count }}</div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
 </div>
 
 {{-- Firmantes del contrato --}}

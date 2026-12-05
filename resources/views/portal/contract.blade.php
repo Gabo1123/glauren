@@ -639,6 +639,31 @@
     @endif
 </section>
 
+{{-- Muro: lo que comparten los estudiantes --}}
+<section style="background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r);padding:26px;margin-bottom:22px">
+    <h2 style="font-family:var(--g-font-display);text-transform:uppercase;font-size:16px;letter-spacing:.05em;margin:0 0 6px">💬 Lo que comparten tus estudiantes</h2>
+    <p style="color:var(--g-muted);font-size:13px;margin:0 0 16px">Publicaciones del muro del curso desde el portal del estudiante.</p>
+    @if($wallPosts->isEmpty())
+        <p style="color:var(--g-muted);font-size:14px;margin:0">Todavía no hay publicaciones de los estudiantes.</p>
+    @else
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">
+            @foreach($wallPosts as $p)
+                <div style="background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:var(--g-r-sm);overflow:hidden">
+                    @if($p->photoUrl())<img src="{{ $p->photoUrl() }}" alt="" loading="lazy" style="width:100%;height:170px;object-fit:cover;display:block">@endif
+                    <div style="padding:10px 12px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                            <b style="font-size:13px">{{ $p->student?->name ?? 'Estudiante' }}</b>
+                            <span style="color:var(--g-muted);font-size:11px">{{ $p->created_at?->locale('es')->isoFormat('D MMM') }}</span>
+                        </div>
+                        @if($p->body)<div style="color:var(--g-muted);font-size:13px;margin-top:5px">{{ $p->body }}</div>@endif
+                        <div style="color:var(--g-muted);font-size:11px;margin-top:6px">❤️ {{ $p->likes_count }}</div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+</section>
+
 
 </div>
 

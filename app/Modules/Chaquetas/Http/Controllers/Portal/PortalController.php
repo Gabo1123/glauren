@@ -103,7 +103,11 @@ class PortalController extends Controller
         $messages = ContractMessage::where('contract_id', $contract->id)->orderBy('id')->get();
         ContractMessage::where('contract_id', $contract->id)->where('sender', 'glauren')->where('read', false)->update(['read' => true]);
 
-        return view('portal.contract', compact('school', 'contract', 'stages', 'pay', 'design', 'messages'));
+        // Muro: lo que comparten los estudiantes
+        $wallPosts = \App\Modules\Chaquetas\Models\StudentPost::where('contract_id', $contract->id)
+            ->where('hidden', false)->with('student')->withCount('likes')->latest()->get();
+
+        return view('portal.contract', compact('school', 'contract', 'stages', 'pay', 'design', 'messages', 'wallPosts'));
     }
 
     /** El colegio aprueba el diseño final. */

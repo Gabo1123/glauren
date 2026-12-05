@@ -80,7 +80,11 @@ class ContractController extends Controller
             ->withCount('votes')->orderBy('sort')->orderBy('id')->get();
         $totalVotes = $designOptions->sum('votes_count');
 
-        return view('admin.contracts.show', ['contract' => $contract, 'stages' => Contract::STAGES, 'fin' => $fin, 'messages' => $messages, 'designOptions' => $designOptions, 'totalVotes' => $totalVotes, 'capacity' => $capacity]);
+        // Lo que comparten los estudiantes en su muro
+        $wallPosts = \App\Modules\Chaquetas\Models\StudentPost::where('contract_id', $contract->id)
+            ->where('hidden', false)->with('student')->withCount('likes')->latest()->get();
+
+        return view('admin.contracts.show', ['contract' => $contract, 'stages' => Contract::STAGES, 'fin' => $fin, 'messages' => $messages, 'designOptions' => $designOptions, 'totalVotes' => $totalVotes, 'capacity' => $capacity, 'wallPosts' => $wallPosts]);
     }
 
     /** Registra (o aprueba) el anticipo que pagó el colegio. */
