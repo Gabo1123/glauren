@@ -386,7 +386,7 @@
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Documento</th>
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Apodo</th>
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Celular</th>
-                        <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Medidas</th>
+                        <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Medidas / Bordado</th>
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Pago</th>
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)"></th>
                     </tr>
@@ -408,8 +408,24 @@
                                 </details>
                             </td>
                             <td style="padding:10px 8px;border-bottom:1px solid var(--g-line)">
-                                @if($s->hasMeasurements())
-                                    <span style="color:var(--g-ok);font-size:13px"><i class="bi bi-check-circle"></i> Tomadas</span>
+                                @if($s->hasMeasurements() || $s->notes || $s->notes2)
+                                    @php $fmt = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.'); @endphp
+                                    <details>
+                                        <summary style="cursor:pointer;list-style:none;color:var(--g-ok);font-size:13px">
+                                            {!! $s->hasMeasurements() ? '<i class="bi bi-check-circle"></i> Tomadas' : '<i class="bi bi-pencil"></i> Bordado' !!} <span style="color:var(--g-muted)">· ver</span>
+                                        </summary>
+                                        <div style="margin-top:8px;font-size:12.5px;color:var(--g-bone);line-height:1.7;min-width:190px">
+                                            <div><span style="color:var(--g-muted)">Prenda(s):</span> {{ $s->comboLabel() }}</div>
+                                            @if($s->size)<div><span style="color:var(--g-muted)">Talla:</span> <b>{{ $s->size }}</b></div>@endif
+                                            @if($s->chest)<div><span style="color:var(--g-muted)">Pecho:</span> {{ $fmt($s->chest) }} cm</div>@endif
+                                            @if($s->waist)<div><span style="color:var(--g-muted)">Cintura:</span> {{ $fmt($s->waist) }} cm</div>@endif
+                                            @if($s->hip)<div><span style="color:var(--g-muted)">Cadera:</span> {{ $fmt($s->hip) }} cm</div>@endif
+                                            @if($s->sleeve_length)<div><span style="color:var(--g-muted)">Manga:</span> {{ $fmt($s->sleeve_length) }} cm</div>@endif
+                                            @if($s->talle_length)<div><span style="color:var(--g-muted)">Talle:</span> {{ $fmt($s->talle_length) }} cm</div>@endif
+                                            @if($s->notes)<div style="margin-top:4px"><span style="color:var(--g-gold)">✏️ Bordado:</span> {{ $s->notes }}</div>@endif
+                                            @if($s->notes2)<div><span style="color:var(--g-gold)">✏️ Bordado 2:</span> {{ $s->notes2 }}</div>@endif
+                                        </div>
+                                    </details>
                                 @else
                                     <span style="color:var(--g-muted);font-size:13px">Pendiente</span>
                                 @endif
