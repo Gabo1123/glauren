@@ -92,8 +92,7 @@ class SettingController extends Controller
         Setting::put('home_trusted', collect((array) $request->input('colegio'))->map(fn ($c) => trim((string) $c))->filter()->implode(', '));
         Setting::put('home_seo_content', (string) $request->input('home_seo_content', ''));
 
-        // Métodos de pago habilitados (global). Efectivo apagado por defecto.
-        Setting::put('pay_allow_efectivo', $request->boolean('pay_allow_efectivo') ? '1' : '0');
+        // Métodos de pago habilitados (global): Nequi y Bancolombia.
         Setting::put('pay_allow_nequi', $request->boolean('pay_allow_nequi') ? '1' : '0');
         Setting::put('pay_allow_bancolombia', $request->boolean('pay_allow_bancolombia') ? '1' : '0');
         Setting::put('pay_allow_qr', $request->boolean('pay_allow_qr') ? '1' : '0');

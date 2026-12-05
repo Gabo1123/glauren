@@ -201,7 +201,7 @@
             <form method="POST" action="{{ route('admin.contracts.deposit', $contract) }}" class="input-group input-group-sm mt-2">
                 @csrf @method('PUT')
                 <span class="input-group-text">$</span>
-                <input type="number" name="deposit_amount" min="0" step="1000" class="form-control" value="{{ $contract->deposit_amount ? (int) $contract->deposit_amount : '' }}" placeholder="{{ $suggestDep ?: 'Valor' }}">
+                <input type="number" name="deposit_amount" min="0" step="any" class="form-control" value="{{ $contract->deposit_amount ? (int) $contract->deposit_amount : '' }}" placeholder="{{ $suggestDep ?: 'Valor' }}">
                 <button class="btn btn-outline-light">{{ $contract->hasDeposit() ? 'Cambiar' : 'Pedir' }}</button>
             </form>
             @unless($contract->hasDeposit())<div class="small text-secondary mt-1">Sugerido: ${{ number_format($suggestDep, 0, ',', '.') }} ({{ \App\Modules\Chaquetas\Models\Setting::get('deposit_percent', '30') }}% del contrato).</div>@endunless
@@ -226,9 +226,9 @@
                 @if($dst !== 'pagado')
                     <form method="POST" action="{{ route('admin.contracts.deposit', $contract) }}" class="row g-2 align-items-end">
                         @csrf @method('PUT')
-                        <div class="col-sm-4"><label class="form-label small mb-1">Valor recibido</label><input type="number" name="paid" min="0" step="1000" class="form-control form-control-sm" value="{{ (int) $contract->deposit_amount }}" required></div>
+                        <div class="col-sm-4"><label class="form-label small mb-1">Valor recibido</label><input type="number" name="paid" min="0" step="any" class="form-control form-control-sm" value="{{ (int) $contract->deposit_amount }}" required></div>
                         <div class="col-sm-3"><label class="form-label small mb-1">Fecha</label><input type="date" name="paid_at" class="form-control form-control-sm" value="{{ today()->toDateString() }}"></div>
-                        <div class="col-sm-3"><label class="form-label small mb-1">Medio</label><select name="method" class="form-select form-select-sm"><option>Transferencia</option><option>Nequi</option><option>Daviplata</option><option>Efectivo</option><option>Consignación</option></select></div>
+                        <div class="col-sm-3"><label class="form-label small mb-1">Medio</label><select name="method" class="form-select form-select-sm"><option>Transferencia</option><option>Nequi</option><option>Daviplata</option><option>Consignación</option></select></div>
                         <div class="col-sm-2"><button class="btn btn-primary btn-sm w-100">Registrar</button></div>
                     </form>
                     <div class="small text-secondary mt-2">El colegio ve el anticipo en su portal, con tu cuenta y un botón para subir el comprobante.</div>
@@ -590,7 +590,7 @@
                             <form method="POST" action="{{ route('admin.students.pay', [$contract, $st]) }}" class="mt-1">@csrf @method('PUT')
                                 <div class="input-group input-group-sm mb-1" style="max-width:190px">
                                     <span class="input-group-text">$</span>
-                                    <input type="number" name="amount_paid" step="1000" min="0" value="{{ $stRec ?: '' }}" placeholder="recibido" class="form-control">
+                                    <input type="number" name="amount_paid" step="any" min="0" value="{{ $stRec ?: '' }}" placeholder="recibido" class="form-control">
                                 </div>
                                 <div class="d-flex gap-1 flex-wrap">
                                     <button name="status" value="pagado" class="btn btn-sm btn-success py-0 px-2" title="Marcar pagado completo">✓ Pagado</button>

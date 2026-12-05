@@ -22,7 +22,6 @@ class StudentApiController extends Controller
         return array_values(array_filter([
             Setting::get('pay_allow_nequi', '1') === '1' ? ['key' => 'nequi', 'label' => 'Nequi', 'account' => Setting::get('pay_nequi', '')] : null,
             Setting::get('pay_allow_bancolombia', '1') === '1' ? ['key' => 'bancolombia', 'label' => 'Bancolombia', 'account' => Setting::get('pay_bancolombia', '')] : null,
-            Setting::get('pay_allow_efectivo', '0') === '1' ? ['key' => 'efectivo', 'label' => 'Efectivo', 'account' => null] : null,
         ]));
     }
 
@@ -59,7 +58,7 @@ class StudentApiController extends Controller
         $allowed = array_column($this->methods(), 'key');
         $data = $request->validate([
             'method' => 'required|in:'.implode(',', $allowed ?: ['ninguno']),
-            'proof'  => ($request->input('method') === 'efectivo' ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png,webp,heic|max:8192',
+            'proof'  => 'required|image|mimes:jpg,jpeg,png,webp,heic|max:8192',
         ], ['proof.required' => 'Sube la foto del comprobante de tu transferencia.']);
         $update = ['payment_status' => 'en_revision', 'payment_method' => $data['method'], 'payment_declared_at' => now()];
         if ($request->hasFile('proof')) {

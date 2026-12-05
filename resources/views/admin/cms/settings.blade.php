@@ -54,11 +54,9 @@
         <div class="mb-4 pb-3" style="border-bottom:1px solid var(--g-line)">
             <label class="form-label small d-block mb-2"><i class="bi bi-credit-card"></i> Métodos de pago que ve el estudiante</label>
             @php
-                $allowEf = ($values['pay_allow_efectivo'] ?? '0') === '1';
                 $allowNe = ($values['pay_allow_nequi'] ?? '1') === '1';
                 $allowBa = ($values['pay_allow_bancolombia'] ?? '1') === '1';
             @endphp
-            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="pay_allow_efectivo" value="1" id="pe" {{ $allowEf ? 'checked' : '' }}><label class="form-check-label small" for="pe">💵 Efectivo (día de entrega) <span class="text-secondary">— apagado por defecto</span></label></div>
             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="pay_allow_nequi" value="1" id="pn" {{ $allowNe ? 'checked' : '' }}><label class="form-check-label small" for="pn">📲 Nequi</label></div>
             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="pay_allow_bancolombia" value="1" id="pb" {{ $allowBa ? 'checked' : '' }}><label class="form-check-label small" for="pb">🏦 Bancolombia</label></div>
             @php $allowQr = ($values['pay_allow_qr'] ?? '1') === '1'; $qrImg = $values['pay_qr'] ?? asset('img/pay-qr-breb.jpg'); @endphp
@@ -73,7 +71,7 @@
                 <div class="col-6"><label class="small text-secondary">% al inicio</label><input type="number" name="pay_initial_pct" class="form-control" min="0" max="100" value="{{ $values['pay_initial_pct'] ?? 0 }}"></div>
                 <div class="col-6"><label class="small text-secondary">% al final (día de entrega)</label><input type="number" name="pay_final_pct" class="form-control" min="0" max="100" value="{{ $values['pay_final_pct'] ?? 50 }}"></div>
             </div>
-            <div class="small text-secondary mt-1">El estudiante paga <b>0%</b> para empezar y el <b>%</b> final el día de la entrega. El efectivo aplica solo al pago final.</div>
+            <div class="small text-secondary mt-1">El estudiante paga <b>0%</b> para empezar y el <b>%</b> final el día de la entrega.</div>
         </div>
         {{-- ===== Editor visual de secciones del home ===== --}}
         <div class="mb-4 pb-3" style="border-bottom:1px solid var(--g-line)">

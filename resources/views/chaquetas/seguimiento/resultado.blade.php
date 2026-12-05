@@ -10,11 +10,10 @@
 
     // Pagos: métodos habilitados (global) + plan de abonos
     $allow = [
-        'efectivo'    => (Setting::get('pay_allow_efectivo', '0') === '1'),
         'nequi'       => (Setting::get('pay_allow_nequi', '1') === '1'),
         'bancolombia' => (Setting::get('pay_allow_bancolombia', '1') === '1'),
     ];
-    $anyMethod = $allow['efectivo'] || $allow['nequi'] || $allow['bancolombia'];
+    $anyMethod = $allow['nequi'] || $allow['bancolombia'];
     $payTotal  = (float) ($student->amount ?? $c?->price_per_unit ?? 0);
     $initPct   = (int) Setting::get('pay_initial_pct', 0);
     $finalPct  = (int) Setting::get('pay_final_pct', 50);
@@ -272,7 +271,6 @@
                     </div>
                     <div class="paybox-t" style="font-size:13px;margin:12px 0 8px">¿Cómo pagaste?</div>
                     <div class="methods">
-                        @if($allow['efectivo'])<label><input type="radio" name="method" value="efectivo"> 💵 Efectivo (el día de la entrega)</label>@endif
                         @if($allow['nequi'])<label><input type="radio" name="method" value="nequi"> 📲 Nequi</label>@endif
                         @if($allow['bancolombia'])<label><input type="radio" name="method" value="bancolombia"> 🏦 Bancolombia</label>@endif
                     </div>
@@ -305,7 +303,6 @@
                         <input type="file" name="proof" accept="image/*">
                     </div>
                     <button class="btn2" type="submit">Registrar mi pago</button>
-                    @if($allow['efectivo'])<div class="note">Con efectivo no necesitas comprobante: lo confirmamos el día de la entrega.</div>@endif
                 </form>
             </div>
             @endif

@@ -89,9 +89,8 @@ class SeguimientoController extends Controller
             return view('chaquetas.seguimiento.resultado', ['student' => $student]);
         }
 
-        // Solo métodos habilitados globalmente (efectivo apagado por defecto)
+        // Solo métodos habilitados globalmente (Nequi y Bancolombia)
         $allowed = array_values(array_filter([
-            \App\Modules\Chaquetas\Models\Setting::get('pay_allow_efectivo', '0') === '1' ? 'efectivo' : null,
             \App\Modules\Chaquetas\Models\Setting::get('pay_allow_nequi', '1') === '1' ? 'nequi' : null,
             \App\Modules\Chaquetas\Models\Setting::get('pay_allow_bancolombia', '1') === '1' ? 'bancolombia' : null,
         ]));
