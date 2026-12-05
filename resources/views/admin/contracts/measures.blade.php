@@ -42,6 +42,11 @@
     table.mz td.cell-colors input{ text-align:left; min-width:140px; }
     table.mz .col-price{ min-width:120px; }
     table.mz td.cell-price input{ text-align:center; font-family:var(--g-font-mono, monospace); }
+    /* Encabezados renombrables */
+    table.mz thead th input.mz-hinput{ width:calc(100% - 18px); background:transparent; border:0; border-bottom:1px dashed rgba(201,165,75,.55);
+        color:var(--g-muted); font-family:var(--g-font-label); text-transform:uppercase; letter-spacing:.06em; font-size:10.5px; text-align:left; padding:2px 2px; cursor:text; }
+    table.mz thead th input.mz-hinput:hover{ border-bottom-color:var(--g-gold); }
+    table.mz thead th input.mz-hinput:focus{ outline:none; color:var(--g-gold); border-bottom-color:var(--g-gold); }
     /* Columna Pagado */
     table.mz .col-pay{ width:84px; }
     table.mz td.cell-pay{ text-align:center; }
@@ -131,11 +136,11 @@
                     <th class="gar-polo">Polo largo <span class="u">cm</span></th>
                     <th class="gar-polo">Polo manga <span class="u">cm</span></th>
                     <th class="gar-gorra">🧢 Gorra cabeza <span class="u">cm</span></th>
-                    <th class="col-notes">✏️ Bordado / Notas</th>
-                    <th class="col-notes">✏️ Bordado 2 / Extra</th>
-                    <th class="col-colors">🎨 Colores</th>
+                    <th class="col-notes">✏️ <input class="mz-hinput" name="labels[notes]" value="{{ $contract->measureLabel('notes','Bordado / Notas') }}" maxlength="40" title="Renombra esta columna" autocomplete="off"></th>
+                    <th class="col-notes">✏️ <input class="mz-hinput" name="labels[notes2]" value="{{ $contract->measureLabel('notes2','Bordado 2 / Extra') }}" maxlength="40" title="Renombra esta columna" autocomplete="off"></th>
+                    <th class="col-colors">🎨 <input class="mz-hinput" name="labels[colors]" value="{{ $contract->measureLabel('colors','Colores') }}" maxlength="40" title="Renombra esta columna" autocomplete="off"></th>
                     <th class="col-price">💲 Valor final</th>
-                    <th class="col-notes">📝 Motivo del ajuste</th>
+                    <th class="col-notes">📝 <input class="mz-hinput" name="labels[price_note]" value="{{ $contract->measureLabel('price_note','Motivo del ajuste') }}" maxlength="40" title="Renombra esta columna" autocomplete="off"></th>
                     <th class="col-pay">Pagado</th>
                 </tr>
             </thead>
@@ -194,6 +199,7 @@
         <span><kbd>Enter</kbd> o <kbd>↓</kbd> baja a la siguiente fila</span>
         <span><kbd>↑</kbd> sube · <kbd>Tab</kbd> avanza de celda</span>
         <span>Escribe las medidas en centímetros (ej. 96 o 96.5)</span>
+        <span>✏️ Puedes <b>renombrar</b> las columnas de bordado/colores escribiendo en su título.</span>
     </div>
 </form>
 

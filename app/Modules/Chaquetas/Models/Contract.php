@@ -25,7 +25,7 @@ class Contract extends Model
         'signature_path', 'sent_at', 'signed_at', 'notes', 'payment_reminder_at',
         'voting_enabled', 'voting_show_results', 'show_3d',
         'design_approved_at', 'join_token', 'delivery_date', 'default_combo', 'materials',
-        'objeto', 'product_details', 'combo_value', 'contract_total', 'total_words', 'delivery_business_days',
+        'objeto', 'product_details', 'combo_value', 'contract_total', 'total_words', 'delivery_business_days', 'measure_labels',
         'deposit_amount', 'deposit_paid', 'deposit_paid_at', 'deposit_method', 'deposit_proof', 'deposit_declared_at',
     ];
 
@@ -40,6 +40,7 @@ class Contract extends Model
             'voting_show_results' => 'boolean',
             'show_3d'             => 'boolean',
             'materials'           => 'array',
+            'measure_labels'      => 'array',
             'deposit_paid_at'     => 'datetime',
             'deposit_declared_at' => 'datetime',
         ];
@@ -87,6 +88,12 @@ class Contract extends Model
     public function studentsTotal(): int
     {
         return $this->students()->count();
+    }
+
+    /** Nombre (personalizable) de una columna de la hoja de medidas. */
+    public function measureLabel(string $key, string $default): string
+    {
+        return trim((string) data_get($this->measure_labels, $key)) ?: $default;
     }
 
     /**

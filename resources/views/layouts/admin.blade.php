@@ -45,13 +45,21 @@
         .badge.bg-warning{ background:rgba(224,164,34,.15)!important; color:var(--g-warn); }
         .badge.bg-secondary{ background:var(--g-surface-3)!important; color:var(--g-muted); }
         @media(max-width:820px){ .g-shell{ flex-direction:column; } .g-side{ width:100%; height:auto; position:static; } .g-main{ padding:22px; } }
+        /* Ocultar menú lateral para ganar ancho (se recuerda) */
+        .side-hide{ width:100%; background:transparent; border:1px solid var(--g-line); color:var(--g-muted); border-radius:var(--g-r-sm); padding:7px; font-size:12px; cursor:pointer; margin-bottom:16px; }
+        .side-hide:hover{ color:#fff; border-color:var(--g-gold); }
+        body.side-collapsed .g-side{ display:none; }
+        .side-show{ position:fixed; top:14px; left:14px; z-index:300; width:42px; height:42px; border-radius:10px; background:var(--g-gold); color:#1a1405; border:none; font-size:20px; cursor:pointer; box-shadow:0 3px 12px rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; }
+        body.side-collapsed .side-show{ display:flex; }
     </style>
 </head>
 <body>
 <div class="g-shell">
+    <button type="button" class="side-show" onclick="toggleSide()" title="Mostrar menú" aria-label="Mostrar menú">☰</button>
     <aside class="g-side">
         <div class="g-brand"><span class="mk">G</span> Glauren</div>
         <div class="sub">Panel administrativo</div>
+        <button type="button" class="side-hide" onclick="toggleSide()"><i class="bi bi-chevron-left"></i> Ocultar menú (más ancho)</button>
         @php
             $needHumanNav = \App\Modules\Chaquetas\Models\Lead::where('ai_paused', true)->count();
             $apptCount    = \App\Modules\Chaquetas\Models\Appointment::where('date','>=',now()->toDateString())->where('status','agendada')->count();
@@ -158,6 +166,13 @@
         @yield('content')
     </main>
 </div>
+<script>
+    function toggleSide(){
+        var on = document.body.classList.toggle('side-collapsed');
+        try { localStorage.setItem('gSideCollapsed', on ? '1' : '0'); } catch(e){}
+    }
+    (function(){ try { if(localStorage.getItem('gSideCollapsed') === '1') document.body.classList.add('side-collapsed'); } catch(e){} })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

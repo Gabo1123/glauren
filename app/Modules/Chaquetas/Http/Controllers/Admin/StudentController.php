@@ -312,6 +312,18 @@ class StudentController extends Controller
         $num = fn ($v) => ($v === null || $v === '') ? null : (float) str_replace(',', '.', $v);
         $count = 0;
 
+        // Nombres personalizados de columnas (bordados, colores...) por contrato
+        if ($request->has('labels')) {
+            $labels = [];
+            foreach ((array) $request->input('labels', []) as $k => $v) {
+                $v = trim((string) $v);
+                if ($v !== '') {
+                    $labels[$k] = mb_substr($v, 0, 40);
+                }
+            }
+            $contract->update(['measure_labels' => $labels ?: null]);
+        }
+
         foreach ($rows as $id => $d) {
             $s = $contract->students()->find($id);
             if (! $s) {
