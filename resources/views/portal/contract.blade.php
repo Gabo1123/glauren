@@ -425,6 +425,7 @@
                                             @if($s->notes)<div style="margin-top:4px"><span style="color:var(--g-gold)">✏️ Bordado:</span> {{ $s->notes }}</div>@endif
                                             @if($s->notes2)<div><span style="color:var(--g-gold)">✏️ Bordado 2:</span> {{ $s->notes2 }}</div>@endif
                                             @if($s->colors)<div><span style="color:var(--g-gold)">🎨 Colores:</span> {{ $s->colors }}</div>@endif
+                                            @if($s->price_note)<div><span style="color:var(--g-muted)">Ajuste:</span> {{ $s->price_note }}</div>@endif
                                         </div>
                                     </details>
                                 @else

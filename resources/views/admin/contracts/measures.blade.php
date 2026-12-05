@@ -14,7 +14,7 @@
     .mz-saved b{ color:var(--g-gold); }
     /* Hoja tipo Excel */
     .mz-sheet{ overflow:auto; max-height:calc(100vh - 210px); border:1px solid var(--g-line); border-radius:var(--g-r); background:var(--g-surface); }
-    table.mz{ border-collapse:separate; border-spacing:0; width:100%; font-size:13px; min-width:2500px; }
+    table.mz{ border-collapse:separate; border-spacing:0; width:100%; font-size:13px; min-width:2800px; }
     table.mz th, table.mz td{ border-right:1px solid var(--g-line); border-bottom:1px solid var(--g-line); padding:0; }
     table.mz thead th{ position:sticky; top:0; z-index:12; background:var(--g-surface-2); color:var(--g-muted);
         font-family:var(--g-font-label); text-transform:uppercase; letter-spacing:.06em; font-size:10.5px;
@@ -40,6 +40,8 @@
     table.mz td.cell-notes input{ text-align:left; min-width:230px; }
     table.mz .col-colors{ min-width:150px; text-align:left !important; padding-left:12px; }
     table.mz td.cell-colors input{ text-align:left; min-width:140px; }
+    table.mz .col-price{ min-width:120px; }
+    table.mz td.cell-price input{ text-align:center; font-family:var(--g-font-mono, monospace); }
     /* Columna Pagado */
     table.mz .col-pay{ width:84px; }
     table.mz td.cell-pay{ text-align:center; }
@@ -132,6 +134,8 @@
                     <th class="col-notes">✏️ Bordado / Notas</th>
                     <th class="col-notes">✏️ Bordado 2 / Extra</th>
                     <th class="col-colors">🎨 Colores</th>
+                    <th class="col-price">💲 Valor final</th>
+                    <th class="col-notes">📝 Motivo del ajuste</th>
                     <th class="col-pay">Pagado</th>
                 </tr>
             </thead>
@@ -171,6 +175,8 @@
                     <td class="cell cell-notes"><input type="text" name="students[{{ $s->id }}][notes]" value="{{ $s->notes }}" placeholder="Ej: bordar 'Vale' + número 15" autocomplete="off"></td>
                     <td class="cell cell-notes"><input type="text" name="students[{{ $s->id }}][notes2]" value="{{ $s->notes2 }}" placeholder="Ej: apodo en la manga" autocomplete="off"></td>
                     <td class="cell cell-colors"><input type="text" name="students[{{ $s->id }}][colors]" value="{{ $s->colors }}" placeholder="Ej: azul y blanco" autocomplete="off"></td>
+                    <td class="cell num cell-price"><input type="text" inputmode="numeric" name="students[{{ $s->id }}][amount]" value="{{ $s->amount ? (int) $s->amount : '' }}" placeholder="{{ $contract->price_per_unit ? number_format((int) $contract->price_per_unit,0,',','.') : 'base' }}" autocomplete="off"></td>
+                    <td class="cell cell-notes"><input type="text" name="students[{{ $s->id }}][price_note]" value="{{ $s->price_note }}" placeholder="Ej: bordado extra" autocomplete="off"></td>
                     <td class="cell-pay">
                         <input type="hidden" name="students[{{ $s->id }}][paid]" value="0">
                         <label class="mz-pay">
@@ -312,6 +318,8 @@
         html += '<td class="cell cell-notes"><input type="text" name="new['+i+'][notes]" placeholder="Ej: bordar nombre + número" autocomplete="off"></td>';
         html += '<td class="cell cell-notes"><input type="text" name="new['+i+'][notes2]" placeholder="Ej: apodo en la manga" autocomplete="off"></td>';
         html += '<td class="cell cell-colors"><input type="text" name="new['+i+'][colors]" placeholder="Ej: azul y blanco" autocomplete="off"></td>';
+        html += '<td class="cell num cell-price"><input type="text" inputmode="numeric" name="new['+i+'][amount]" placeholder="base" autocomplete="off"></td>';
+        html += '<td class="cell cell-notes"><input type="text" name="new['+i+'][price_note]" placeholder="Ej: bordado extra" autocomplete="off"></td>';
         html += '<td class="cell-pay"><input type="hidden" name="new['+i+'][paid]" value="0"><label class="mz-pay"><input type="checkbox" name="new['+i+'][paid]" value="1"><span></span></label></td>';
         tr.innerHTML = html;
         tbody.appendChild(tr);

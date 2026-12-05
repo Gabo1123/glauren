@@ -244,6 +244,7 @@
                 @if($student->notes)<div class="st-item"><div class="k">✏️ Bordado</div><div class="v">{{ $student->notes }}</div></div>@endif
                 @if($student->notes2)<div class="st-item"><div class="k">✏️ Bordado 2</div><div class="v">{{ $student->notes2 }}</div></div>@endif
                 @if($student->colors)<div class="st-item"><div class="k">🎨 Colores</div><div class="v">{{ $student->colors }}</div></div>@endif
+                @if($student->price_note)<div class="st-item"><div class="k">Ajuste en tu valor</div><div class="v">{{ $student->price_note }}</div></div>@endif
                 <div class="st-item"><div class="k">Prenda(s)</div><div class="v">{{ $student->comboLabel() }}</div></div>
                 @if($student->size)<div class="st-item"><div class="k">Talla</div><div class="v">{{ $student->size }}</div></div>@endif
             </div>

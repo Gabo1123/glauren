@@ -151,7 +151,7 @@ class Student extends Model
         'contract_id', 'document', 'phone', 'pin', 'photo', 'bio', 'notified_stage', 'notify_optin', 'name', 'gender', 'nickname',
         'notes', 'notes2', 'colors', 'parent_name', 'parent_phone',
         'size', 'combo', 'measurements', 'items', 'talle_length', 'sleeve_length', 'chest', 'waist', 'hip',
-        'payment_status', 'amount', 'amount_paid', 'rapyd_checkout_id', 'paid_at',
+        'payment_status', 'amount', 'amount_paid', 'price_note', 'rapyd_checkout_id', 'paid_at',
         'payment_method', 'payment_part', 'payment_proof', 'payment_declared_at',
     ];
 
