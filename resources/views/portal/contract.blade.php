@@ -464,7 +464,7 @@
 {{-- Resumen de pagos --}}
 <section style="background:var(--g-surface);border:1px solid var(--g-line);border-radius:var(--g-r);padding:26px;margin-bottom:22px">
     <h2 style="font-family:var(--g-font-display);text-transform:uppercase;font-size:16px;letter-spacing:.05em;margin:0 0 18px">Estado de pagos del curso</h2>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-bottom:18px">
         <div style="background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:var(--g-r-sm);padding:16px;text-align:center">
             <div style="font-family:var(--g-font-display);font-size:30px;line-height:1">{{ $pay['total'] }}</div>
             <div style="color:var(--g-muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Estudiantes</div>
@@ -472,6 +472,10 @@
         <div style="background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35);border-radius:var(--g-r-sm);padding:16px;text-align:center">
             <div style="font-family:var(--g-font-display);font-size:30px;line-height:1;color:var(--g-ok)">{{ $pay['pagados'] }}</div>
             <div style="color:var(--g-muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Pagaron</div>
+        </div>
+        <div style="background:rgba(224,164,34,.12);border:1px solid rgba(224,164,34,.4);border-radius:var(--g-r-sm);padding:16px;text-align:center">
+            <div style="font-family:var(--g-font-display);font-size:30px;line-height:1;color:var(--g-gold)">{{ $pay['abonaron'] }}</div>
+            <div style="color:var(--g-muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Abonaron</div>
         </div>
         <div style="background:rgba(224,164,34,.1);border:1px solid rgba(224,164,34,.35);border-radius:var(--g-r-sm);padding:16px;text-align:center">
             <div style="font-family:var(--g-font-display);font-size:30px;line-height:1;color:var(--g-warn)">{{ $pay['revision'] }}</div>
@@ -521,6 +525,8 @@
                                     <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(37,211,102,.12);color:var(--g-ok);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-check-circle-fill"></i> Pagó</span>
                                 @elseif($s->isUnderReview())
                                     <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(224,164,34,.12);color:var(--g-warn);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-clock-history"></i> En revisión</span>
+                                @elseif((float) $s->amount_paid > 0)
+                                    <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(224,164,34,.12);color:var(--g-gold);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-cash-coin"></i> Abonó una parte</span>
                                 @else
                                     <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,74,61,.1);color:#ff6b60;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-x-circle"></i> Falta pagar</span>
                                 @endif

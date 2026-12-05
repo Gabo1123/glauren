@@ -63,7 +63,9 @@
     $stuTot  = $stuAll->count();
     $stuMeasured = $stuAll->filter(fn($s)=>$s->hasMeasurements())->count();
     // Abonaron: no están pagados ni en revisión, pero ya entregaron algo (primer 50%)
-    $stuAbono = $stuAll->filter(fn($s)=>!in_array($s->payment_status,['pagado','en_revision'],true) && (float)$s->amount_paid > 0)->count();
+    $stuAbonoCol = $stuAll->filter(fn($s)=>!in_array($s->payment_status,['pagado','en_revision'],true) && (float)$s->amount_paid > 0);
+    $stuAbono = $stuAbonoCol->count();
+    $abonoMonto = (float) $stuAbonoCol->sum('amount_paid');
     $stuPend = max(0, $stuTot - $stuPaid - $stuRev - $stuAbono);
     $payPct  = $stuTot ? round($stuPaid / $stuTot * 100) : 0;
     $eta     = method_exists($contract,'deliveryDate') ? $contract->deliveryDate() : null;
@@ -561,7 +563,7 @@
     <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
         <span class="badge" style="background:rgba(201,165,75,.18);color:var(--g-gold)" title="Con medidas tomadas = la cantidad que va en el contrato">En contrato (con medidas): {{ $stuMeasured }}</span>
         <span class="badge bg-success">Pagaron: {{ $stuPaid }}</span>
-        @if($stuAbono)<span class="badge" style="background:rgba(224,164,34,.9);color:#1a1405">Abonaron: {{ $stuAbono }}</span>@endif
+        @if($stuAbono)<span class="badge" style="background:rgba(224,164,34,.9);color:#1a1405">Abonaron: {{ $stuAbono }} · ${{ number_format($abonoMonto,0,',','.') }}</span>@endif
         <span class="badge bg-warning text-dark">En revisión: {{ $stuRev }}</span>
         <span class="badge bg-secondary">Faltan: {{ $stuPend }}</span>
         <input type="text" id="stuSearch" class="form-control form-control-sm ms-auto" style="max-width:260px" placeholder="🔎 Buscar por nombre o documento…" oninput="(function(q){document.querySelectorAll('#stuTable tr.stu-row').forEach(function(r){r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';});})(this.value.toLowerCase())">

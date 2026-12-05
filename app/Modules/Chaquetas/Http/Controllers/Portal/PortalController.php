@@ -72,11 +72,14 @@ class PortalController extends Controller
 
         // Resumen de pagos
         $students = $contract->students;
+        $abonaron = $students->filter(fn ($s) => ! in_array($s->payment_status, ['pagado', 'en_revision'], true) && (float) $s->amount_paid > 0)->count();
         $pay = [
-            'total'     => $students->count(),
-            'pagados'   => $students->where('payment_status', 'pagado')->count(),
-            'revision'  => $students->where('payment_status', 'en_revision')->count(),
-            'pendientes' => $students->filter(fn ($s) => ! in_array($s->payment_status, ['pagado', 'en_revision'], true))->count(),
+            'total'      => $students->count(),
+            'pagados'    => $students->where('payment_status', 'pagado')->count(),
+            'revision'   => $students->where('payment_status', 'en_revision')->count(),
+            'abonaron'   => $abonaron,
+            // Falta pagar = los que no han dado NADA (ni abono)
+            'pendientes' => $students->filter(fn ($s) => ! in_array($s->payment_status, ['pagado', 'en_revision'], true) && (float) $s->amount_paid <= 0)->count(),
         ];
 
         // Diseño aprobado (última cotización que coincide con el colegio)
