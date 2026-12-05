@@ -178,6 +178,18 @@ class ContractController extends Controller
         return back()->with('ok', 'Firmante agregado. Envíale su enlace para firmar.')->withFragment('firmas');
     }
 
+    /** Abre o cierra el link de auto-registro de alumnos. */
+    public function toggleJoin(Contract $contract)
+    {
+        $contract->update(['join_open' => ! $contract->join_open]);
+
+        $msg = $contract->join_open
+            ? 'Registro ABIERTO: los alumnos ya pueden registrarse por el link.'
+            : 'Registro CERRADO: el link ya no acepta nuevos alumnos.';
+
+        return back()->with('ok', $msg)->withFragment('alumnos');
+    }
+
     public function deleteSigner(Contract $contract, \App\Modules\Chaquetas\Models\ContractSigner $signer)
     {
         abort_unless($signer->contract_id === $contract->id, 404);

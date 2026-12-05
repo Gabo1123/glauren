@@ -18,12 +18,17 @@ class JoinController extends Controller
     {
         $contract = $this->contract($token);
 
-        return view('chaquetas.join', compact('contract'));
+        return view('chaquetas.join', ['contract' => $contract, 'closed' => ! $contract->join_open]);
     }
 
     public function store(Request $request, string $token)
     {
         $contract = $this->contract($token);
+
+        // El registro está cerrado: no se aceptan nuevos alumnos por el link.
+        if (! $contract->join_open) {
+            return view('chaquetas.join', ['contract' => $contract, 'closed' => true]);
+        }
 
         $data = $request->validate([
             'name'         => 'required|string|max:160',

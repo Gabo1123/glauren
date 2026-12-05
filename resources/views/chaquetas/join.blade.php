@@ -29,7 +29,14 @@
         <div class="brand">{{ $brand }}</div>
         <div class="tag">{{ $contract->school?->name }} · Prom {{ $contract->year }}</div>
 
-        @if(!empty($done))
+        @if(!empty($closed))
+            <div style="text-align:center">
+                <div style="font-size:48px">🔒</div>
+                <h1 style="text-align:center">Registro cerrado</h1>
+                <p class="sub" style="text-align:center">El registro de la promoción de <b>{{ $contract->school?->name }}</b> está cerrado por ahora. Si crees que es un error, comunícate con tu colegio o con nosotros.</p>
+                <a href="{{ route('home') }}" class="btn" style="text-decoration:none;display:block">Ir al inicio</a>
+            </div>
+        @elseif(!empty($done))
             <div style="text-align:center">
                 <div style="font-size:48px">🎉</div>
                 <h1 style="text-align:center">¡Listo, {{ explode(' ',$name)[0] }}!</h1>

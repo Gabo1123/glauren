@@ -24,7 +24,7 @@ class Contract extends Model
         'terms', 'contract_status', 'sign_token', 'signed_by_name', 'signed_by_document',
         'signature_path', 'sent_at', 'signed_at', 'notes', 'payment_reminder_at',
         'voting_enabled', 'voting_show_results', 'show_3d',
-        'design_approved_at', 'join_token', 'delivery_date', 'default_combo', 'materials',
+        'design_approved_at', 'join_token', 'join_open', 'delivery_date', 'default_combo', 'materials',
         'objeto', 'product_details', 'combo_value', 'contract_total', 'total_words', 'delivery_business_days', 'measure_labels',
         'deposit_amount', 'deposit_paid', 'deposit_paid_at', 'deposit_method', 'deposit_proof', 'deposit_declared_at',
     ];
@@ -39,6 +39,7 @@ class Contract extends Model
             'voting_enabled'      => 'boolean',
             'voting_show_results' => 'boolean',
             'show_3d'             => 'boolean',
+            'join_open'           => 'boolean',
             'materials'           => 'array',
             'measure_labels'      => 'array',
             'deposit_paid_at'     => 'datetime',

@@ -522,8 +522,21 @@
     {{-- Auto-registro de alumnos: enlace + QR para enviarles --}}
     @php $joinUrl = route('join.show', $contract->joinToken()); @endphp
     <div id="joinForm" class="d-none mb-3 p-3" style="background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:8px">
-        <div class="fw-semibold mb-1"><i class="bi bi-qr-code"></i> Que los alumnos se registren solos</div>
-        <p class="small text-secondary mb-3">Comparte este enlace o el QR. Cada alumno entra, pone su <b>tarjeta de identidad y nombre</b>, y queda agregado al contrato automáticamente. (Tú luego tomas las medidas.)</p>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+            <div class="fw-semibold"><i class="bi bi-qr-code"></i> Que los alumnos se registren solos</div>
+            <form method="POST" action="{{ route('admin.contracts.join.toggle', $contract) }}" class="d-flex align-items-center gap-2">
+                @csrf @method('PUT')
+                @if($contract->join_open)
+                    <span class="badge bg-success"><i class="bi bi-unlock"></i> Registro abierto</span>
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-lock"></i> Cerrar registro</button>
+                @else
+                    <span class="badge bg-secondary"><i class="bi bi-lock-fill"></i> Registro cerrado</span>
+                    <button class="btn btn-sm btn-success"><i class="bi bi-unlock"></i> Abrir registro</button>
+                @endif
+            </form>
+        </div>
+        <p class="small text-secondary mb-3">Comparte este enlace o el QR. Cada alumno entra, pone su <b>tarjeta de identidad y nombre</b>, y queda agregado al contrato automáticamente. (Tú luego tomas las medidas.) <b>Cuando ya no quieras más registros, ciérralo</b> para que nadie fuera de tiempo se meta por el link.</p>
+        @unless($contract->join_open)<div class="alert alert-warning py-2 small"><i class="bi bi-lock-fill"></i> El registro está <b>cerrado</b>: quien abra el link verá "Registro cerrado" y no podrá agregarse.</div>@endunless
         <div class="d-flex gap-3 flex-wrap align-items-center">
             <div id="qrbox" style="background:#fff;padding:10px;border-radius:10px;width:150px;height:150px;display:grid;place-items:center"></div>
             <div style="flex:1;min-width:240px">
