@@ -62,7 +62,9 @@
     $stuRev  = $stuAll->where('payment_status','en_revision')->count();
     $stuTot  = $stuAll->count();
     $stuMeasured = $stuAll->filter(fn($s)=>$s->hasMeasurements())->count();
-    $stuPend = $stuTot - $stuPaid - $stuRev;
+    // Abonaron: no están pagados ni en revisión, pero ya entregaron algo (primer 50%)
+    $stuAbono = $stuAll->filter(fn($s)=>!in_array($s->payment_status,['pagado','en_revision'],true) && (float)$s->amount_paid > 0)->count();
+    $stuPend = max(0, $stuTot - $stuPaid - $stuRev - $stuAbono);
     $payPct  = $stuTot ? round($stuPaid / $stuTot * 100) : 0;
     $eta     = method_exists($contract,'deliveryDate') ? $contract->deliveryDate() : null;
     $signedN = $contract->signers->whereNotNull('signed_at')->count();
@@ -75,6 +77,7 @@
     <div class="g-item"><div class="k">Alumnos</div><div class="v">{{ $stuTot }}</div></div>
     <div class="g-item" title="Alumnos con medidas tomadas — la cantidad real que va en el contrato"><div class="k">En contrato (con medidas)</div><div class="v" style="color:var(--g-gold)">{{ $stuMeasured }}</div></div>
     <div class="g-item"><div class="k">Pagaron</div><div class="v" style="color:var(--g-ok)">{{ $stuPaid }}/{{ $stuTot }} · {{ $payPct }}%</div></div>
+    <div class="g-item" title="Pagaron una parte (primer 50%)"><div class="k">Abonaron</div><div class="v" style="color:var(--g-warn)">{{ $stuAbono }}</div></div>
     <div class="g-item"><div class="k">Saldo</div><div class="v">{{ $saldo!==null ? $gmoney($saldo) : '—' }}</div></div>
     <div class="g-item"><div class="k">Entrega</div><div class="v">{{ $eta ? $eta->locale('es')->isoFormat('D MMM YYYY') : ($contract->hasDeposit() && !$contract->halfPaid() ? 'Al recibir 50%' : 'Por definir') }}</div></div>
     <div class="g-item"><div class="k">Firmas</div><div class="v">{{ $signTot ? $signedN.'/'.$signTot : '—' }}</div></div>
@@ -558,6 +561,7 @@
     <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
         <span class="badge" style="background:rgba(201,165,75,.18);color:var(--g-gold)" title="Con medidas tomadas = la cantidad que va en el contrato">En contrato (con medidas): {{ $stuMeasured }}</span>
         <span class="badge bg-success">Pagaron: {{ $stuPaid }}</span>
+        @if($stuAbono)<span class="badge" style="background:rgba(224,164,34,.9);color:#1a1405">Abonaron: {{ $stuAbono }}</span>@endif
         <span class="badge bg-warning text-dark">En revisión: {{ $stuRev }}</span>
         <span class="badge bg-secondary">Faltan: {{ $stuPend }}</span>
         <input type="text" id="stuSearch" class="form-control form-control-sm ms-auto" style="max-width:260px" placeholder="🔎 Buscar por nombre o documento…" oninput="(function(q){document.querySelectorAll('#stuTable tr.stu-row').forEach(function(r){r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';});})(this.value.toLowerCase())">
