@@ -18,6 +18,56 @@ class ContractController extends Controller
         return view('admin.contracts.index', compact('contracts'));
     }
 
+    /** Lista de contratos para abrir su orden de producción. */
+    public function productionIndex()
+    {
+        $contracts = Contract::with('school', 'jacketType')->withCount('students')
+            ->where('production_status', '!=', 'entregado')->latest()->get();
+
+        return view('admin.contracts.production-index', compact('contracts'));
+    }
+
+    /** Orden de producción del taller: insumos calculados desde las medidas. */
+    public function production(Contract $contract, Request $request)
+    {
+        $contract->load(['students', 'jacketType', 'school']);
+
+        // Chaquetas con medidas (la base del cálculo)
+        $chaquetas = $contract->students->filter(
+            fn ($s) => in_array('chaqueta', $s->garments(), true) && $s->hasMeasurements()
+        );
+        $n = $chaquetas->count();
+
+        $sumTalle = (float) $chaquetas->sum(fn ($s) => (float) $s->talle_length);
+        $mangas   = $chaquetas->map(fn ($s) => (float) $s->sleeve_length)->filter(fn ($v) => $v > 0);
+        $avgManga = $mangas->count() ? round($mangas->avg(), 1) : 0.0;
+        $totalManga = round($n * 2 * $avgManga, 1);
+
+        // Pretinas y puños
+        $pretinas      = $n;                       // 1 por chaqueta
+        $punosFaltan   = $n;                       // de cada pretina sale 1 puño; falta 1 por chaqueta
+        $pretinasExtra = (int) ceil($n / 5);       // de 1 pretina salen 5 puños
+        $pretinasTotal = $pretinas + $pretinasExtra;
+
+        // Forro = mangas + talle
+        $forro = round($totalManga + $sumTalle, 1);
+
+        // Cierre: botones (varsity) o cremallera
+        $name   = mb_strtolower((string) ($contract->jacketType?->name ?? ''));
+        $cierre = $request->query('cierre');
+        if (! in_array($cierre, ['botones', 'cremallera'], true)) {
+            $cierre = str_contains($name, 'varsity') ? 'botones' : 'cremallera';
+        }
+        $botones     = $cierre === 'botones' ? $n * 5 : 0;
+        $cremalleras = $cierre === 'cremallera' ? $n : 0;
+
+        return view('admin.contracts.production', compact(
+            'contract', 'n', 'sumTalle', 'avgManga', 'totalManga',
+            'pretinas', 'punosFaltan', 'pretinasExtra', 'pretinasTotal',
+            'forro', 'cierre', 'botones', 'cremalleras'
+        ));
+    }
+
     public function create()
     {
         $contract = new Contract(['year' => (int) date('Y'), 'production_status' => 'cotizado']);

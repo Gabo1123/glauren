@@ -274,6 +274,10 @@ Route::prefix('gtorres')->name('admin.')->group(function () {
         Route::put('colegios/{school}', [SchoolController::class, 'update'])->name('schools.update');
         Route::delete('colegios/{school}', [SchoolController::class, 'destroy'])->name('schools.destroy');
 
+        // Órdenes de producción (taller)
+        Route::get('produccion', [ContractController::class, 'productionIndex'])->name('production.index');
+        Route::get('produccion/{contract}', [ContractController::class, 'production'])->name('production.show');
+
         // Contratos
         Route::get('contratos', [ContractController::class, 'index'])->name('contracts.index');
         Route::get('contratos/crear', [ContractController::class, 'create'])->name('contracts.create');

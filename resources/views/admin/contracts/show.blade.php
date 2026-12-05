@@ -512,6 +512,7 @@
         <h5 class="mb-0">Alumnos <span class="text-secondary">({{ $contract->students->count() }})</span></h5>
         <div class="d-flex gap-2 flex-wrap">
             <a href="{{ route('admin.students.measures', $contract) }}" class="btn btn-sm btn-primary"><i class="bi bi-table"></i> Tomar medidas (tabla)</a>
+            <a href="{{ route('admin.production.show', $contract) }}" class="btn btn-sm btn-outline-warning"><i class="bi bi-scissors"></i> Orden de producción</a>
             <a href="{{ route('admin.students.template', $contract) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-filetype-csv"></i> Plantilla</a>
             <a href="{{ route('admin.students.export', $contract) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-download"></i> Exportar</a>
             <button class="btn btn-sm btn-outline-light" type="button" onclick="document.getElementById('impForm').classList.toggle('d-none')"><i class="bi bi-upload"></i> Importar CSV</button>
