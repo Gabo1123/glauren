@@ -14,7 +14,7 @@
     .mz-saved b{ color:var(--g-gold); }
     /* Hoja tipo Excel */
     .mz-sheet{ overflow:auto; max-height:calc(100vh - 210px); border:1px solid var(--g-line); border-radius:var(--g-r); background:var(--g-surface); }
-    table.mz{ border-collapse:separate; border-spacing:0; width:100%; font-size:13px; min-width:2090px; }
+    table.mz{ border-collapse:separate; border-spacing:0; width:100%; font-size:13px; min-width:2340px; }
     table.mz th, table.mz td{ border-right:1px solid var(--g-line); border-bottom:1px solid var(--g-line); padding:0; }
     table.mz thead th{ position:sticky; top:0; z-index:12; background:var(--g-surface-2); color:var(--g-muted);
         font-family:var(--g-font-label); text-transform:uppercase; letter-spacing:.06em; font-size:10.5px;
@@ -123,6 +123,7 @@
                     <th class="gar-polo">Polo manga <span class="u">cm</span></th>
                     <th class="gar-gorra">🧢 Gorra cabeza <span class="u">cm</span></th>
                     <th class="col-notes">✏️ Bordado / Notas</th>
+                    <th class="col-notes">✏️ Bordado 2 / Extra</th>
                     <th class="col-pay">Pagado</th>
                 </tr>
             </thead>
@@ -160,6 +161,7 @@
                     <td class="cell num gar-cell gar-polo" data-gar="polo"><input type="text" inputmode="decimal" name="students[{{ $s->id }}][measurements][polo][sleeve]" value="{{ $s->measure('polo','sleeve') }}" placeholder="—"></td>
                     <td class="cell num gar-cell gar-gorra" data-gar="gorra"><input type="text" inputmode="decimal" name="students[{{ $s->id }}][measurements][gorra][head]" value="{{ $s->measure('gorra','head') }}" placeholder="—"></td>
                     <td class="cell cell-notes"><input type="text" name="students[{{ $s->id }}][notes]" value="{{ $s->notes }}" placeholder="Ej: bordar 'Vale' + número 15" autocomplete="off"></td>
+                    <td class="cell cell-notes"><input type="text" name="students[{{ $s->id }}][notes2]" value="{{ $s->notes2 }}" placeholder="Ej: apodo en la manga" autocomplete="off"></td>
                     <td class="cell-pay">
                         <input type="hidden" name="students[{{ $s->id }}][paid]" value="0">
                         <label class="mz-pay">
@@ -299,6 +301,7 @@
             html += '<td class="cell num gar-cell gar-'+g[0]+'" data-gar="'+g[0]+'"><input type="text" inputmode="decimal" name="new['+i+'][measurements]['+g[0]+']['+g[1]+']" placeholder="—"></td>';
         });
         html += '<td class="cell cell-notes"><input type="text" name="new['+i+'][notes]" placeholder="Ej: bordar nombre + número" autocomplete="off"></td>';
+        html += '<td class="cell cell-notes"><input type="text" name="new['+i+'][notes2]" placeholder="Ej: apodo en la manga" autocomplete="off"></td>';
         html += '<td class="cell-pay"><input type="hidden" name="new['+i+'][paid]" value="0"><label class="mz-pay"><input type="checkbox" name="new['+i+'][paid]" value="1"><span></span></label></td>';
         tr.innerHTML = html;
         tbody.appendChild(tr);
