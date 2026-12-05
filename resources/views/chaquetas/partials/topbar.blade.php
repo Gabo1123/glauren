@@ -26,6 +26,9 @@
     .tb-dd:hover > .lb{color:#e9b83f}
     .tb-dd .mn{position:absolute;top:100%;left:0;background:#141418;border:2px solid #000;border-radius:8px;min-width:250px;padding:6px;display:none;flex-direction:column;box-shadow:6px 6px 0 #000;z-index:65}
     .tb-dd:hover .mn{display:flex}
+    .tb-dd.tb-auth > .lb{border:2px solid rgba(233,184,63,.5);border-radius:8px;color:#e9b83f}
+    .tb-dd.tb-auth:hover > .lb{background:rgba(233,184,63,.12)}
+    .tb-dd.tb-auth{margin-left:2px}
     .tb-dd .mn a{padding:10px 12px;border-radius:6px;font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0}
     .tb-tog{display:none;background:#e9b83f;border:2px solid #000;color:#1c1503;width:44px;height:44px;border-radius:6px;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #000;line-height:1}
     @media(max-width:860px){
@@ -58,6 +61,23 @@
                     <a href="{{ $it->url }}" class="{{ trim((string)$it->url,'/') === trim(request()->path(),'/') ? 'active' : '' }}">{{ $it->label }}</a>
                 @endif
             @endforeach
+
+            {{-- Accesos: Colegio y Estudiante --}}
+            <div class="tb-dd tb-auth">
+                <span class="lb">🏫 Colegio <span style="font-size:.7em">▾</span></span>
+                <div class="mn">
+                    <a href="{{ route('portal.login') }}">🔑 Entrar al portal del colegio</a>
+                    <a href="{{ route('colegios') }}">ℹ️ ¿Cómo funciona para colegios?</a>
+                </div>
+            </div>
+            <div class="tb-dd tb-auth">
+                <span class="lb">🎓 Estudiante <span style="font-size:.7em">▾</span></span>
+                <div class="mn">
+                    <a href="{{ route('student.login') }}">🔑 Entrar a mi portal</a>
+                    <a href="{{ route('seguimiento') }}">👕 Seguir mi chaqueta</a>
+                </div>
+            </div>
+
             <span class="tb-sep"></span>
             <a href="{{ route('contacto') }}" class="tb-contact {{ request()->routeIs('contacto') ? 'active' : '' }}"><span class="ic">✉️</span> Contáctenos</a>
             <a href="{{ route('personalizar') }}" class="tb-cta">Diseña la tuya →</a>

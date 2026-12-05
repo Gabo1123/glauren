@@ -154,6 +154,8 @@
     .navdd:hover > .ddlabel{color:var(--gold)}
     .navdd .ddmenu{position:absolute;top:100%;left:0;background:var(--ink-2);border:2px solid #000;border-radius:8px;min-width:250px;padding:6px;display:none;flex-direction:column;box-shadow:6px 6px 0 #000;z-index:65}
     .navdd:hover .ddmenu{display:flex}
+    .navdd.auth > .ddlabel{border:2px solid rgba(233,184,63,.5);border-radius:8px;color:var(--gold);margin-left:2px}
+    .navdd.auth:hover > .ddlabel{background:rgba(233,184,63,.12)}
     .navdd .ddmenu a{padding:10px 12px;border-radius:6px;font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0;color:var(--paper)}
     .navdd .ddmenu a:hover{background:rgba(233,184,63,.12);color:var(--gold)}
     .navtoggle{display:none;background:var(--gold);border:2px solid #000;color:#1c1503;width:44px;height:44px;border-radius:4px;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #000;line-height:1}
@@ -555,6 +557,23 @@
                     <a href="{{ $it->url }}" class="{{ trim($it->url, '/') === trim(request()->path(), '/') ? 'active' : '' }}">{{ $it->label }}</a>
                 @endif
             @endforeach
+
+            {{-- Accesos: Colegio y Estudiante --}}
+            <div class="navdd auth">
+                <span class="ddlabel">🏫 Colegio <span style="font-size:.7em">▾</span></span>
+                <div class="ddmenu">
+                    <a href="{{ route('portal.login') }}">🔑 Entrar al portal del colegio</a>
+                    <a href="{{ route('colegios') }}">ℹ️ ¿Cómo funciona para colegios?</a>
+                </div>
+            </div>
+            <div class="navdd auth">
+                <span class="ddlabel">🎓 Estudiante <span style="font-size:.7em">▾</span></span>
+                <div class="ddmenu">
+                    <a href="{{ route('student.login') }}">🔑 Entrar a mi portal</a>
+                    <a href="{{ route('seguimiento') }}">👕 Seguir mi chaqueta</a>
+                </div>
+            </div>
+
             <span class="nav-sep"></span>
             <a href="{{ route('contacto') }}" class="nav-contact {{ request()->routeIs('contacto') ? 'active' : '' }}">✉️ Contáctenos</a>
             <a href="{{ route('personalizar') }}" class="nav-cta">Diseña la tuya →</a>
