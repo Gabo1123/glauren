@@ -158,6 +158,7 @@
                 <div class="small text-secondary">Ingresos esperados</div>
                 <div style="font-family:var(--g-font-display);font-size:24px">${{ number_format($fin['expected'],0,',','.') }}</div>
                 <div class="small" style="color:var(--g-ok)">Recibido: ${{ number_format($fin['received'],0,',','.') }}@if($fin['deposit'] > 0) <span class="text-secondary">(incl. anticipo)</span>@endif</div>
+                @if(($fin['abonado'] ?? 0) > 0)<div class="small" style="color:var(--g-warn)">De eso, abonos parciales: ${{ number_format($fin['abonado'],0,',','.') }}</div>@endif
             </div>
         </div>
         <div class="col-6 col-lg-3">

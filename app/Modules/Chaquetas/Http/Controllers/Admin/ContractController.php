@@ -53,9 +53,23 @@ class ContractController extends Controller
 
         // Resumen financiero del contrato
         $unit = (float) ($contract->price_per_unit ?? 0);
+        // Recibido de alumnos: incluye pagos completos Y abonos parciales (amount_paid)
+        $studentsReceived = (float) $contract->students->sum(function ($s) use ($unit) {
+            if ($s->amount_paid !== null) {
+                return (float) $s->amount_paid;
+            }
+
+            return $s->payment_status === 'pagado' ? (float) ($s->amount ?? $unit) : 0;
+        });
+        // Cuánto se ha abonado (pagos parciales de quienes aún no completan)
+        $abonado = (float) $contract->students->sum(function ($s) {
+            return ! in_array($s->payment_status, ['pagado'], true) && (float) $s->amount_paid > 0
+                ? (float) $s->amount_paid : 0;
+        });
         $fin = [
             'expected' => $contract->students->sum(fn ($s) => (float) ($s->amount ?? $unit)),
-            'received' => $contract->students->where('payment_status', 'pagado')->sum(fn ($s) => (float) ($s->amount ?? $unit)),
+            'received' => $studentsReceived,
+            'abonado'  => $abonado,
             'expenses' => (float) \App\Modules\Chaquetas\Models\Expense::where('contract_id', $contract->id)->sum('amount'),
         ];
         // El anticipo del colegio también es plata recibida
