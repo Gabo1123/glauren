@@ -312,9 +312,14 @@
     {{-- Datos --}}
     <div class="card">
         <h2>Tus datos</h2>
+        @if($student->notes || $student->notes2)<p class="lead" style="margin:-6px 0 12px;font-size:13px">Revisa que tus <b>bordados</b> estén bien escritos. Si algo está mal, avísale a tu colegio antes de que entre a producción.</p>@endif
         <div class="grid">
             <div class="kv"><div class="k">Nombre</div><div class="v">{{ $student->name }}</div></div>
             <div class="kv"><div class="k">Documento</div><div class="v">{{ $student->document }}</div></div>
+            @if($student->nickname)<div class="kv"><div class="k">Apodo</div><div class="v">{{ $student->nickname }}</div></div>@endif
+            @if($student->notes)<div class="kv"><div class="k">✏️ Bordado</div><div class="v">{{ $student->notes }}</div></div>@endif
+            @if($student->notes2)<div class="kv"><div class="k">✏️ Bordado 2</div><div class="v">{{ $student->notes2 }}</div></div>@endif
+            <div class="kv"><div class="k">Prenda(s)</div><div class="v">{{ $student->comboLabel() }}</div></div>
             @if($student->hasMeasurements())
                 <div class="kv"><div class="k">Talla</div><div class="v">{{ $student->size ?: '—' }}</div></div>
                 <div class="kv"><div class="k">Contorno de pecho</div><div class="v">{{ $student->chest ? $student->chest.' cm' : '—' }}</div></div>

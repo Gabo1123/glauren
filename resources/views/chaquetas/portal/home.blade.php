@@ -233,6 +233,38 @@
         </div>
         @endif
 
+        {{-- Lo que registramos de ti (medidas, apodo y bordados) --}}
+        @if($student->hasMeasurements() || $student->nickname || $student->notes || $student->notes2)
+        <div class="card">
+            <div class="h2">📏 Lo que registramos de ti</div>
+            <p style="color:var(--muted);font-size:13px;margin:-4px 0 12px">Revisa que todo esté bien escrito, sobre todo los <b>bordados</b>. Si algo está mal, avísale a tu colegio para corregirlo antes de producir.</p>
+            <div class="status-grid">
+                <div class="st-item"><div class="k">Nombre</div><div class="v">{{ $student->name }}</div></div>
+                @if($student->nickname)<div class="st-item"><div class="k">Apodo</div><div class="v">{{ $student->nickname }}</div></div>@endif
+                @if($student->notes)<div class="st-item"><div class="k">✏️ Bordado</div><div class="v">{{ $student->notes }}</div></div>@endif
+                @if($student->notes2)<div class="st-item"><div class="k">✏️ Bordado 2</div><div class="v">{{ $student->notes2 }}</div></div>@endif
+                <div class="st-item"><div class="k">Prenda(s)</div><div class="v">{{ $student->comboLabel() }}</div></div>
+                @if($student->size)<div class="st-item"><div class="k">Talla</div><div class="v">{{ $student->size }}</div></div>@endif
+            </div>
+            @php
+                $fmt = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
+                $mm = array_filter([
+                    'Pecho'   => $student->chest,
+                    'Cintura' => $student->waist,
+                    'Cadera'  => $student->hip,
+                    'Manga'   => $student->sleeve_length,
+                    'Talle'   => $student->talle_length,
+                ], fn ($v) => $v !== null && $v !== '');
+            @endphp
+            @if(count($mm))
+                <div class="h2" style="font-size:14px;margin-top:16px">📐 Medidas (cm)</div>
+                <div class="status-grid">
+                    @foreach($mm as $k => $v)<div class="st-item"><div class="k">{{ $k }}</div><div class="v">{{ $fmt($v) }} cm</div></div>@endforeach
+                </div>
+            @endif
+        </div>
+        @endif
+
         {{-- Diseño final aprobado --}}
         @if(isset($finalDesign) && $finalDesign->count())
         <div class="card">
