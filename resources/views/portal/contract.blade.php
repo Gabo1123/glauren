@@ -408,7 +408,7 @@
                                 </details>
                             </td>
                             <td style="padding:10px 8px;border-bottom:1px solid var(--g-line)">
-                                @if($s->hasMeasurements() || $s->notes || $s->notes2)
+                                @if($s->hasMeasurements() || $s->notes || $s->notes2 || $s->colors)
                                     @php $fmt = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.'); @endphp
                                     <details>
                                         <summary style="cursor:pointer;list-style:none;color:var(--g-ok);font-size:13px">
@@ -424,6 +424,7 @@
                                             @if($s->talle_length)<div><span style="color:var(--g-muted)">Talle:</span> {{ $fmt($s->talle_length) }} cm</div>@endif
                                             @if($s->notes)<div style="margin-top:4px"><span style="color:var(--g-gold)">✏️ Bordado:</span> {{ $s->notes }}</div>@endif
                                             @if($s->notes2)<div><span style="color:var(--g-gold)">✏️ Bordado 2:</span> {{ $s->notes2 }}</div>@endif
+                                            @if($s->colors)<div><span style="color:var(--g-gold)">🎨 Colores:</span> {{ $s->colors }}</div>@endif
                                         </div>
                                     </details>
                                 @else

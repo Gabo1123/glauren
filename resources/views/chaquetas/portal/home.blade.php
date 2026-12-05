@@ -234,7 +234,7 @@
         @endif
 
         {{-- Lo que registramos de ti (medidas, apodo y bordados) --}}
-        @if($student->hasMeasurements() || $student->nickname || $student->notes || $student->notes2)
+        @if($student->hasMeasurements() || $student->nickname || $student->notes || $student->notes2 || $student->colors)
         <div class="card">
             <div class="h2">📏 Lo que registramos de ti</div>
             <p style="color:var(--muted);font-size:13px;margin:-4px 0 12px">Revisa que todo esté bien escrito, sobre todo los <b>bordados</b>. Si algo está mal, avísale a tu colegio para corregirlo antes de producir.</p>
@@ -243,6 +243,7 @@
                 @if($student->nickname)<div class="st-item"><div class="k">Apodo</div><div class="v">{{ $student->nickname }}</div></div>@endif
                 @if($student->notes)<div class="st-item"><div class="k">✏️ Bordado</div><div class="v">{{ $student->notes }}</div></div>@endif
                 @if($student->notes2)<div class="st-item"><div class="k">✏️ Bordado 2</div><div class="v">{{ $student->notes2 }}</div></div>@endif
+                @if($student->colors)<div class="st-item"><div class="k">🎨 Colores</div><div class="v">{{ $student->colors }}</div></div>@endif
                 <div class="st-item"><div class="k">Prenda(s)</div><div class="v">{{ $student->comboLabel() }}</div></div>
                 @if($student->size)<div class="st-item"><div class="k">Talla</div><div class="v">{{ $student->size }}</div></div>@endif
             </div>

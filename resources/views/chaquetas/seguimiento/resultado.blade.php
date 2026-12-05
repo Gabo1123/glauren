@@ -319,6 +319,7 @@
             @if($student->nickname)<div class="kv"><div class="k">Apodo</div><div class="v">{{ $student->nickname }}</div></div>@endif
             @if($student->notes)<div class="kv"><div class="k">✏️ Bordado</div><div class="v">{{ $student->notes }}</div></div>@endif
             @if($student->notes2)<div class="kv"><div class="k">✏️ Bordado 2</div><div class="v">{{ $student->notes2 }}</div></div>@endif
+            @if($student->colors)<div class="kv"><div class="k">🎨 Colores</div><div class="v">{{ $student->colors }}</div></div>@endif
             <div class="kv"><div class="k">Prenda(s)</div><div class="v">{{ $student->comboLabel() }}</div></div>
             @if($student->hasMeasurements())
                 <div class="kv"><div class="k">Talla</div><div class="v">{{ $student->size ?: '—' }}</div></div>

@@ -292,9 +292,17 @@ class StudentController extends Controller
     public function measures(Contract $contract)
     {
         $contract->load(['school', 'jacketType']);
-        $students = $contract->students()->orderBy('name')->get();
 
-        return view('admin.contracts.measures', compact('contract', 'students'));
+        // Pendientes por medir primero (arriba); los ya tomados/llenados bajan.
+        $students = $contract->students()->orderBy('name')->get()
+            ->sortBy(fn ($s) => $s->hasMeasurements() ? 1 : 0)
+            ->values();
+
+        $totalStu    = $students->count();
+        $measuredStu = $students->filter(fn ($s) => $s->hasMeasurements())->count();
+        $pendingStu  = $totalStu - $measuredStu;
+
+        return view('admin.contracts.measures', compact('contract', 'students', 'totalStu', 'measuredStu', 'pendingStu'));
     }
 
     /** Guarda de una vez las medidas de todos los alumnos (grid editable). */
@@ -318,6 +326,7 @@ class StudentController extends Controller
                 'nickname'       => trim($d['nickname'] ?? '') ?: null,
                 'notes'          => trim($d['notes'] ?? '') ?: null,
                 'notes2'         => trim($d['notes2'] ?? '') ?: null,
+                'colors'         => trim($d['colors'] ?? '') ?: null,
                 'size'           => trim($d['size'] ?? '') ?: null,
                 'combo'          => array_key_exists(($d['combo'] ?? ''), Student::COMBOS) ? $d['combo'] : $s->combo,
                 'measurements'   => $this->cleanMeasurements($d['measurements'] ?? null),
@@ -354,6 +363,7 @@ class StudentController extends Controller
                 'nickname'       => trim($d['nickname'] ?? '') ?: null,
                 'notes'          => trim($d['notes'] ?? '') ?: null,
                 'notes2'         => trim($d['notes2'] ?? '') ?: null,
+                'colors'         => trim($d['colors'] ?? '') ?: null,
                 'size'           => trim($d['size'] ?? '') ?: null,
                 'combo'          => array_key_exists(($d['combo'] ?? ''), Student::COMBOS) ? $d['combo'] : 'chaqueta',
                 'measurements'   => $this->cleanMeasurements($d['measurements'] ?? null),
