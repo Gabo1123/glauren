@@ -503,6 +503,7 @@
                     <tr style="text-align:left;color:var(--g-muted);font-family:var(--g-font-label);text-transform:uppercase;font-size:11px;letter-spacing:.06em">
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Estudiante</th>
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line)">Estado de pago</th>
+                        <th style="padding:9px 8px;border-bottom:1px solid var(--g-line);text-align:right">Abonado / Falta</th>
                         <th style="padding:9px 8px;border-bottom:1px solid var(--g-line);text-align:right">Recordar</th>
                     </tr>
                 </thead>
@@ -530,6 +531,16 @@
                                 @else
                                     <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,74,61,.1);color:#ff6b60;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px"><i class="bi bi-x-circle"></i> Falta pagar</span>
                                 @endif
+                            </td>
+                            <td style="padding:10px 8px;border-bottom:1px solid var(--g-line);text-align:right;white-space:nowrap">
+                                @php
+                                    $stTot  = (float) ($s->amount ?: ($contract->price_per_unit ?? 0));
+                                    $stPaid = $s->amount_paid !== null ? (float) $s->amount_paid : ($s->isPaid() ? $stTot : 0);
+                                    $stDue  = max(0, $stTot - $stPaid);
+                                @endphp
+                                @if($stPaid > 0)<div style="color:var(--g-ok);font-size:13px;font-weight:600">${{ number_format($stPaid,0,',','.') }}</div>@endif
+                                @if($stDue > 0)<div style="color:#ff6b60;font-size:12px">Falta ${{ number_format($stDue,0,',','.') }}</div>@endif
+                                @if($stPaid <= 0 && $stDue <= 0)<span style="color:var(--g-muted);font-size:13px">—</span>@endif
                             </td>
                             <td style="padding:10px 8px;border-bottom:1px solid var(--g-line);text-align:right">
                                 @if($s->isPaid())
