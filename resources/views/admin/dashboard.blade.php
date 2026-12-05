@@ -14,6 +14,79 @@
     <a href="{{ route('admin.expenses.create') }}" class="btn btn-outline-light btn-sm"><i class="bi bi-receipt"></i> Registrar gasto</a>
 </div>
 
+{{-- Qué me falta hoy --}}
+<div class="card p-3 mb-3" style="border-color:{{ $pend['total'] ? 'rgba(224,164,34,.45)' : 'rgba(37,211,102,.35)' }}">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0"><i class="bi bi-list-check"></i> Qué me falta hoy</h6>
+        @if($pend['total'])
+            <span class="badge bg-warning text-dark">{{ $pend['total'] }} pendiente(s)</span>
+        @else
+            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Todo al día</span>
+        @endif
+    </div>
+
+    @if(!$pend['total'])
+        <p class="small text-secondary mb-0">No tienes contratos por firmar, alumnos sin medidas ni pagos por aprobar. 🎉</p>
+    @else
+    <div class="row g-3">
+        {{-- Pagos por aprobar --}}
+        <div class="col-12 col-lg-6">
+            <div class="text-secondary small mb-1"><i class="bi bi-cash-stack"></i> Pagos por aprobar
+                <span class="badge rounded-pill bg-secondary">{{ $pend['pagos']->count() + $pend['anticipos']->count() }}</span></div>
+            @forelse($pend['pagos']->take(5) as $s)
+                <a href="{{ route('admin.approvals.index') }}" class="d-flex justify-content-between align-items-center text-decoration-none py-1 border-bottom border-secondary-subtle">
+                    <span class="text-light small">{{ $s->name }} <span class="text-secondary">· {{ $s->contract?->school?->name }}</span></span>
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{{ $s->partLabel() }}</span>
+                </a>
+            @empty
+                @if(!$pend['anticipos']->count())<div class="small text-secondary">Ningún pago de alumno por revisar.</div>@endif
+            @endforelse
+            @foreach($pend['anticipos']->take(3) as $c)
+                <a href="{{ route('admin.contracts.show', $c) }}#anticipo" class="d-flex justify-content-between align-items-center text-decoration-none py-1 border-bottom border-secondary-subtle">
+                    <span class="text-light small">Anticipo · {{ $c->school?->name }}</span>
+                    <span class="badge bg-info-subtle text-info border border-info-subtle">Comprobante</span>
+                </a>
+            @endforeach
+            @if($pend['pagos']->count() + $pend['anticipos']->count())
+                <a href="{{ route('admin.approvals.index') }}" class="small text-decoration-none d-inline-block mt-2"><i class="bi bi-arrow-right"></i> Ir a aprobar pagos</a>
+            @endif
+        </div>
+
+        {{-- Contratos por firmar --}}
+        <div class="col-12 col-lg-6">
+            <div class="text-secondary small mb-1"><i class="bi bi-pen"></i> Contratos por firmar
+                <span class="badge rounded-pill bg-secondary">{{ $pend['firmar']->count() }}</span></div>
+            @forelse($pend['firmar']->take(6) as $c)
+                <a href="{{ route('admin.contracts.show', $c) }}#firmas" class="d-flex justify-content-between align-items-center text-decoration-none py-1 border-bottom border-secondary-subtle">
+                    <span class="text-light small">{{ $c->school?->name ?? $c->code }} <span class="text-secondary">· {{ $c->year }}</span></span>
+                    <span class="badge bg-secondary-subtle text-secondary border">{{ $c->allSigned() ? 'Falta cerrar' : ($c->signers->count() ? 'Firmas pendientes' : 'Sin firmantes') }}</span>
+                </a>
+            @empty
+                <div class="small text-secondary">Ningún contrato pendiente de firma.</div>
+            @endforelse
+        </div>
+
+        {{-- Alumnos sin medidas --}}
+        <div class="col-12">
+            <div class="text-secondary small mb-1"><i class="bi bi-rulers"></i> Alumnos sin medidas
+                <span class="badge rounded-pill bg-secondary">{{ $pend['medidas']->count() }} contrato(s)</span></div>
+            <div class="row g-2">
+                @forelse($pend['medidas']->take(6) as $r)
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <a href="{{ route('admin.students.measures', $r['c']) }}" class="d-flex justify-content-between align-items-center text-decoration-none card p-2 h-100">
+                            <span class="text-light small">{{ $r['c']->school?->name ?? $r['c']->code }}</span>
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Faltan {{ $r['faltan'] }}/{{ $r['total'] }}</span>
+                        </a>
+                    </div>
+                @empty
+                    <div class="col-12"><div class="small text-secondary">Todos los alumnos activos ya tienen medidas.</div></div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+    @endif
+</div>
+
 {{-- Finanzas --}}
 <div class="row g-3 mb-3">
     <div class="col-6 col-lg-3"><div class="card p-3 h-100">

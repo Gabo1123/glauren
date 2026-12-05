@@ -40,7 +40,7 @@
             <h1>Regístrate en tu promoción</h1>
             <p class="sub">Completa tus datos para unirte a las chaquetas de <b>{{ $contract->jacketType?->name ?? 'promoción' }}</b> de tu curso.</p>
             @if($errors->any())<div class="err">⚠ {{ $errors->first() }}</div>@endif
-            <form method="POST" action="{{ route('join.store', $contract->join_token) }}">
+            <form method="POST" action="{{ route('join.store', $contract->join_token) }}" id="joinForm">
                 @csrf
                 <label>Nombre completo *</label>
                 <input type="text" name="name" value="{{ old('name') }}" required autofocus>
@@ -61,5 +61,39 @@
             </form>
         @endif
     </div>
+<script>
+(function(){
+    var KEY = 'join_draft_{{ $contract->id }}';
+    var form = document.getElementById('joinForm');
+    if(!form){
+        // Pantalla de "listo": ya se registró, borramos el borrador.
+        try { localStorage.removeItem(KEY); } catch(e){}
+        return;
+    }
+    var fields = form.querySelectorAll('input[name], select[name]');
+
+    // Recuperar lo escrito antes (solo llena lo que esté vacío, para no pisar
+    // lo que el servidor ya repuso tras un error de validación).
+    try {
+        var d = JSON.parse(localStorage.getItem(KEY) || '{}');
+        fields.forEach(function(el){
+            if(el.name === '_token') return;
+            if((el.value === '' || el.value == null) && d[el.name]) el.value = d[el.name];
+        });
+    } catch(e){}
+
+    var t = null;
+    function save(){
+        if(t) clearTimeout(t);
+        t = setTimeout(function(){
+            var d = {};
+            fields.forEach(function(el){ if(el.name !== '_token') d[el.name] = el.value; });
+            try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){}
+        }, 400);
+    }
+    form.addEventListener('input', save);
+    form.addEventListener('submit', function(){ try { localStorage.removeItem(KEY); } catch(e){} });
+})();
+</script>
 </body>
 </html>

@@ -55,6 +55,31 @@ class DashboardController extends Controller
             ->orderByDesc('year')->take(6)->get();
         $gastosRecientes = Expense::with('school')->latest()->take(5)->get();
 
-        return view('admin.dashboard', compact('stats', 'pipeline', 'stages', 'recientes', 'entregas', 'gastosRecientes', 'ventas'));
+        // ===== Qué me falta hoy (acciones pendientes) =====
+        $activos = Contract::with(['school', 'signers', 'students'])
+            ->where('production_status', '!=', 'entregado')->get();
+
+        $pend = [
+            // Contratos activos que todavía no están firmados
+            'firmar' => $activos->filter(fn ($c) => ! $c->isSigned())->values(),
+
+            // Contratos con alumnos a los que les falta tomar medidas
+            'medidas' => $activos->map(function ($c) {
+                $faltan = $c->students->filter(fn ($s) => ! $s->hasMeasurements())->count();
+
+                return ['c' => $c, 'faltan' => $faltan, 'total' => $c->students->count()];
+            })->filter(fn ($r) => $r['faltan'] > 0)->values(),
+
+            // Pagos de alumnos declarados y esperando aprobación
+            'pagos' => Student::with('contract.school')->where('payment_status', 'en_revision')
+                ->orderByDesc('payment_declared_at')->get(),
+
+            // Anticipos del colegio con comprobante por revisar
+            'anticipos' => $activos->filter(fn ($c) => $c->depositStatus() === 'en_revision')->values(),
+        ];
+        $pend['total'] = $pend['firmar']->count() + $pend['medidas']->count()
+            + $pend['pagos']->count() + $pend['anticipos']->count();
+
+        return view('admin.dashboard', compact('stats', 'pipeline', 'stages', 'recientes', 'entregas', 'gastosRecientes', 'ventas', 'pend'));
     }
 }
