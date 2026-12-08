@@ -718,7 +718,19 @@
         </table>
     </div>
     @endif
-    @php $withParent = $contract->students->filter(fn($s)=>trim((string)$s->parent_name) !== ''); @endphp
+    @php
+        $norm = fn($v) => mb_strtolower(trim((string)$v));
+        $digits = fn($v) => preg_replace('/\D/','',(string)$v);
+        $signerNames = $contract->signers->map(fn($sg)=>$norm($sg->name))->filter()->all();
+        $signerPhones = $contract->signers->map(fn($sg)=>$digits($sg->phone))->filter()->all();
+        $withParent = $contract->students->filter(function($s) use ($norm,$digits,$signerNames,$signerPhones){
+            if (trim((string)$s->parent_name) === '') return false;
+            if (in_array($norm($s->parent_name), $signerNames, true)) return false;
+            $ph = $digits($s->parent_phone);
+            if ($ph !== '' && in_array($ph, $signerPhones, true)) return false;
+            return true;
+        });
+    @endphp
     @if($withParent->count())
         <div class="mb-2" style="max-width:520px">
             <label class="form-label small"><i class="bi bi-person-badge"></i> Usar el acudiente de un alumno registrado</label>
