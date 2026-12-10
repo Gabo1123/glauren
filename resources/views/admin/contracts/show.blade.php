@@ -697,13 +697,14 @@
     @if($contract->signers->count())
     <div class="table-responsive mb-3">
         <table class="table table-sm align-middle mb-0">
-            <thead><tr><th>Nombre</th><th>Cédula</th><th>Ciudad</th><th>Rol</th><th>WhatsApp</th><th>Estado</th><th class="text-end">Enlace</th></tr></thead>
+            <thead><tr><th>Nombre</th><th>Cédula</th><th>Ciudad</th><th>Representa a</th><th>Rol</th><th>WhatsApp</th><th>Estado</th><th class="text-end">Enlace</th></tr></thead>
             <tbody>
             @foreach($contract->signers as $sg)
                 <tr>
                     <td>{{ $sg->name }}</td>
                     <td class="small">{{ $sg->signed_document ?: $sg->document ?: '—' }}</td>
                     <td class="small">{{ $sg->city ?: '—' }}</td>
+                    <td class="small">{{ $sg->student?->name ?: '—' }}</td>
                     <td class="text-secondary small">{{ $sg->role ?: '—' }}</td>
                     <td class="small">{{ $sg->phone ?: '—' }}</td>
                     <td>

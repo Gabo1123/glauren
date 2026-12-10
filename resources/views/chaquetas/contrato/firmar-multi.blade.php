@@ -17,7 +17,8 @@
     p.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
     .kv{font-size:14px;color:#cfc9bd;margin-bottom:8px}.kv b{color:var(--paper)}
     label{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);display:block;margin:12px 0 6px;text-transform:uppercase}
-    input[type=text]{width:100%;background:var(--panel2);border:2px solid #000;color:var(--paper);padding:12px;border-radius:8px;font-size:15px}
+    input[type=text],select{width:100%;background:var(--panel2);border:2px solid #000;color:var(--paper);padding:12px;border-radius:8px;font-size:15px}
+    select:focus{outline:none;border-color:var(--gold)}
     input.pin{text-align:center;letter-spacing:.4em;font-size:26px;font-family:'Space Mono',monospace}
     input:focus{outline:none;border-color:var(--gold)}
     .btn{width:100%;background:var(--gold);color:#1c1503;border:2px solid #000;border-radius:8px;padding:14px;font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;font-size:18px;cursor:pointer;box-shadow:5px 5px 0 #000;margin-top:14px}
@@ -98,8 +99,19 @@
             <form method="POST" action="{{ route('firmar.guardar', $signer->token) }}" id="signForm">@csrf
                 <label>Tu nombre</label>
                 <input type="text" value="{{ $signer->name }}" disabled style="opacity:.8">
-                <label>Tu documento</label>
-                <input type="text" name="signed_document" required placeholder="Tu número de documento">
+                <label>Tu documento (cédula)</label>
+                <input type="text" name="signed_document" value="{{ old('signed_document', $signer->signed_document ?: $signer->document) }}" required placeholder="Tu número de documento">
+                <label>Ciudad de expedición de tu cédula</label>
+                <input type="text" name="city" value="{{ old('city', $signer->city) }}" placeholder="Ej: Bogotá">
+                @if($contract->students->count())
+                <label>¿A qué estudiante representas en el contrato?</label>
+                <select name="student_id">
+                    <option value="">— Selecciona el estudiante —</option>
+                    @foreach($contract->students->sortBy('name') as $st)
+                        <option value="{{ $st->id }}" @selected((string)$signer->student_id === (string)$st->id)>{{ $st->name }}</option>
+                    @endforeach
+                </select>
+                @endif
                 <label>Tu firma (dibuja con el dedo o el mouse)</label>
                 <canvas id="pad"></canvas>
                 <div class="padrow">

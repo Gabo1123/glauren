@@ -16,7 +16,7 @@ class MultiSignController extends Controller
 
     private function signer(string $token): ContractSigner
     {
-        return ContractSigner::with('contract.school', 'contract.jacketType')
+        return ContractSigner::with('contract.school', 'contract.jacketType', 'contract.students')
             ->where('token', $token)->firstOrFail();
     }
 
@@ -105,6 +105,8 @@ class MultiSignController extends Controller
         $data = $request->validate([
             'signed_document' => 'required|string|max:40',
             'signature'       => 'required|string',
+            'city'            => 'nullable|string|max:80',
+            'student_id'      => 'nullable|integer',
         ]);
 
         $path = $this->saveSignature($data['signature']);
@@ -112,11 +114,19 @@ class MultiSignController extends Controller
             return back()->withErrors(['signature' => 'La firma no se pudo procesar. Vuelve a firmar.']);
         }
 
-        $signer->update([
+        $update = [
             'signed_document' => $data['signed_document'],
             'signature_path'  => $path,
             'signed_at'       => now(),
-        ]);
+        ];
+        if (! empty($data['city'])) {
+            $update['city'] = $data['city'];
+        }
+        // Solo aceptar un estudiante que pertenezca a este contrato
+        if (! empty($data['student_id']) && $signer->contract->students()->whereKey($data['student_id'])->exists()) {
+            $update['student_id'] = $data['student_id'];
+        }
+        $signer->update($update);
 
         // Si ya firmaron todos, marca el contrato como firmado
         $contract = $signer->contract->fresh('signers');

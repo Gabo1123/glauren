@@ -99,7 +99,7 @@ class ContractController extends Controller
 
     public function show(Contract $contract)
     {
-        $contract->load('school', 'jacketType', 'students', 'photos', 'signers');
+        $contract->load('school', 'jacketType', 'students', 'photos', 'signers.student');
 
         // Resumen financiero del contrato
         $unit = (float) ($contract->price_per_unit ?? 0);
