@@ -436,6 +436,9 @@ class ContractController extends Controller
         $valorTotal = $money($c->contract_total) ?: '[EDITA: valor total en números]';
         $valorLetras = $c->total_words ? e($c->total_words) : '[EDITA: valor total en letras]';
 
+        // Tabla de valor por estudiante (cláusula segunda) — refleja a quién se le cobra un valor distinto
+        $tablaValores = $c->valuesTableHtml();
+
         // Días hábiles de entrega (configurable en el contrato; festivos de Colombia)
         $dias = (int) ($c->delivery_business_days ?: 35);
         $objeto = $c->objeto ? e($c->objeto) : 'Diseño y confección de [EDITA: cantidad] chaquetas y [EDITA: cantidad] busos para el grado once del '.$colegio.'.';
@@ -477,6 +480,7 @@ class ContractController extends Controller
 
 <h4>CLÁUSULA SEGUNDA — VALOR</h4>
 <p>VALOR COMBO: <b>{$valorCombo}</b><br>VALOR DEL CONTRATO: <b>{$valorTotal}</b> ({$valorLetras}).</p>
+{$tablaValores}
 
 <h4>CLÁUSULA TERCERA — PERIODICIDAD DE PAGO</h4>
 <p>50% al inicio y firma del contrato, y el otro 50% un (1) día antes de la entrega formal.</p>

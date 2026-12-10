@@ -198,10 +198,35 @@ class Contract extends Model
         if ($text === strip_tags($text)) {
             return nl2br(e($text));
         }
-        $html = strip_tags($text, '<p><br><b><strong><i><em><u><ul><ol><li><h1><h2><h3><h4><h5><table><thead><tbody><tr><td><th><span><div><hr>');
+        $html = strip_tags($text, '<p><br><b><strong><i><em><u><ul><ol><li><h1><h2><h3><h4><h5><table><thead><tbody><tfoot><tr><td><th><span><div><hr>');
         $html = preg_replace('/\s+on\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
 
         return (string) preg_replace('/javascript\s*:/i', '', $html);
+    }
+
+    /** Tabla HTML del valor por estudiante (cláusula segunda). Vacía si no hay alumnos. */
+    public function valuesTableHtml(): string
+    {
+        $base = (float) ($this->combo_value ?: $this->price_per_unit);
+        $estudiantes = $this->students->sortBy('name');
+        $filas = '';
+        $suma = 0.0;
+        foreach ($estudiantes as $st) {
+            $val = ($st->amount !== null && (float) $st->amount > 0) ? (float) $st->amount : $base;
+            $suma += $val;
+            $nota = trim((string) $st->price_note);
+            $filas .= '<tr><td>'.e($st->name).'</td><td style="text-align:right">'.($val ? '$'.number_format($val, 0, ',', '.') : '—').'</td><td>'.($nota !== '' ? e($nota) : '').'</td></tr>';
+        }
+        if ($filas === '') {
+            return '';
+        }
+
+        return '<p>El valor se discrimina por estudiante a continuación. Algunos incluyen bordados u opciones adicionales, por lo que su valor puede ser mayor:</p>'
+            .'<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;margin-top:6px">'
+            .'<thead><tr><th style="text-align:left">Estudiante</th><th style="text-align:right">Valor</th><th style="text-align:left">Observación</th></tr></thead>'
+            .'<tbody>'.$filas.'</tbody>'
+            .'<tfoot><tr><td><b>Total ('.$estudiantes->count().' estudiantes)</b></td><td style="text-align:right"><b>$'.number_format($suma, 0, ',', '.').'</b></td><td></td></tr></tfoot>'
+            .'</table>';
     }
 
     public function renderedContract(): string
@@ -235,6 +260,7 @@ class Contract extends Model
             '{valor_combo}'    => $money($this->combo_value ?: $this->price_per_unit),
             '{valor_total}'    => $money($this->contract_total ?: $this->totalValue()),
             '{valor_letras}'   => $this->total_words ?: '[valor en letras]',
+            '{tabla_valores}'  => $this->valuesTableHtml(),
             '{anticipo}'       => $this->hasDeposit() ? $money($this->deposit_amount) : '[anticipo]',
             '{anticipo_letras}' => $this->hasDeposit() ? \App\Modules\Chaquetas\Support\NumberToWords::pesos((float) $this->deposit_amount) : '[anticipo en letras]',
             '{contratista}'    => Setting::get('contratista_nombre', \App\Modules\Chaquetas\Support\Brand::name()),
