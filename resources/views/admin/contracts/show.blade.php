@@ -694,6 +694,43 @@
             </label>
         </div>
     </form>
+
+    {{-- Firma de Glauren (EL CONTRATISTA) --}}
+    @php
+        $firmaImg = \App\Modules\Chaquetas\Models\Setting::get('contratista_firma', '');
+        $contratistaNombre = \App\Modules\Chaquetas\Models\Setting::get('contratista_nombre', 'Nancy Lorena Gómez Muñoz');
+        // "Vigente desde": la última firma (padres + Glauren), que marca el inicio del contrato
+        $fechasFirma = $contract->signers->pluck('signed_at')->filter();
+        if ($contract->company_signed_at) { $fechasFirma = $fechasFirma->push($contract->company_signed_at); }
+        $todosFirmaron = $contract->signers->count() && $contract->signers->whereNull('signed_at')->isEmpty() && $contract->company_signed_at;
+        $vigenteDesde = $todosFirmaron ? $fechasFirma->max() : null;
+    @endphp
+    <div class="p-3 mb-3 rounded d-flex flex-wrap align-items-center gap-3" style="background:var(--g-surface-2,#22222a);border:1px solid {{ $contract->company_signed_at ? 'rgba(37,211,102,.4)' : 'var(--g-line)' }}">
+        <div class="flex-grow-1">
+            <div class="small"><i class="bi bi-pen"></i> <b>Tu firma (Glauren · EL CONTRATISTA)</b> — {{ $contratistaNombre }}</div>
+            @if($contract->company_signed_at)
+                <div class="small text-success mt-1"><i class="bi bi-check-circle-fill"></i> Firmado el {{ $contract->company_signed_at->format('d/m/Y') }}</div>
+            @else
+                <div class="small text-secondary mt-1">Aún no has firmado este contrato como Glauren.</div>
+            @endif
+            @if(!$firmaImg)
+                <div class="small text-warning mt-1"><i class="bi bi-exclamation-triangle"></i> No has subido la imagen de tu firma. <a href="{{ route('admin.settings.edit') }}#firma">Súbela en Ajustes</a> para que salga dibujada en el contrato.</div>
+            @endif
+        </div>
+        @if($firmaImg)<img src="{{ $firmaImg }}" alt="firma Glauren" style="max-height:48px;background:#fff;border-radius:6px;padding:4px">@endif
+        <form method="POST" action="{{ route('admin.contracts.companysign.toggle', $contract) }}">
+            @csrf @method('PUT')
+            @if($contract->company_signed_at)
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Quitar tu firma de este contrato?')"><i class="bi bi-x-lg"></i> Quitar mi firma</button>
+            @else
+                <button class="btn btn-sm btn-success"><i class="bi bi-pen"></i> Firmar como Glauren</button>
+            @endif
+        </form>
+    </div>
+    @if($vigenteDesde)
+        <div class="alert alert-success py-2 px-3 small mb-3"><i class="bi bi-calendar-check"></i> <b>Contrato vigente desde el {{ $vigenteDesde->format('d/m/Y') }}</b> (último en firmar). Todas las partes firmaron.</div>
+    @endif
+
     @if($contract->signers->count())
     <div class="table-responsive mb-3">
         <table class="table table-sm align-middle mb-0">

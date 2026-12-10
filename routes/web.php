@@ -296,6 +296,7 @@ Route::prefix('gtorres')->name('admin.')->group(function () {
         Route::put('contratos/{contract}/estado', [ContractController::class, 'updateStatus'])->name('contracts.status');
         Route::put('contratos/{contract}/registro-link', [ContractController::class, 'toggleJoin'])->name('contracts.join.toggle');
         Route::put('contratos/{contract}/firma-portal', [ContractController::class, 'toggleStudentSign'])->name('contracts.studentsign.toggle');
+        Route::put('contratos/{contract}/firma-glauren', [ContractController::class, 'toggleCompanySign'])->name('contracts.companysign.toggle');
         Route::put('contratos/{contract}/anticipo', [ContractController::class, 'deposit'])->name('contracts.deposit');
         Route::post('contratos/{contract}/anticipo/rechazar', [ContractController::class, 'rejectDeposit'])->name('contracts.deposit.reject');
         Route::put('contratos/{contract}/materiales', [ContractController::class, 'saveMaterials'])->name('contracts.materials');

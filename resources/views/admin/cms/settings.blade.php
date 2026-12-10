@@ -51,6 +51,13 @@
             @php $lg = $values['brand_logo'] ?? null; @endphp
             @if($lg)<img src="{{ $lg }}" class="mt-2 rounded" style="max-height:60px;background:#14171e;padding:6px;border:1px solid var(--g-line)">@endif
         </div>
+        <div class="mb-4 pb-3" id="firma" style="border-bottom:1px solid var(--g-line)">
+            <label class="form-label small"><i class="bi bi-pen"></i> Firma de Glauren (el contratista) en los contratos</label>
+            <input type="file" name="contratista_firma_image" accept="image/jpeg,image/png,image/webp" class="form-control">
+            <div class="small text-secondary mt-1">Sube <b>una sola vez</b> la firma del representante de Glauren. Se imprime automáticamente en el espacio de <b>EL CONTRATISTA</b> de todos los contratos. Ideal un PNG con fondo transparente, firma en trazo oscuro.</div>
+            @php $cf = $values['contratista_firma'] ?? null; @endphp
+            @if($cf)<img src="{{ $cf }}" class="mt-2 rounded" style="max-height:90px;background:#fff;padding:6px;border:1px solid var(--g-line)">@endif
+        </div>
         <div class="mb-4 pb-3" style="border-bottom:1px solid var(--g-line)">
             <label class="form-label small d-block mb-2"><i class="bi bi-credit-card"></i> Métodos de pago que ve el estudiante</label>
             @php

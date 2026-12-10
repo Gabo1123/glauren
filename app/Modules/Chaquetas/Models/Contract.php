@@ -22,7 +22,7 @@ class Contract extends Model
     protected $fillable = [
         'school_id', 'jacket_type_id', 'code', 'year', 'production_status', 'price_per_unit',
         'terms', 'contract_status', 'sign_token', 'signed_by_name', 'signed_by_document',
-        'signature_path', 'sent_at', 'signed_at', 'notes', 'payment_reminder_at',
+        'signature_path', 'sent_at', 'signed_at', 'company_signed_at', 'notes', 'payment_reminder_at',
         'voting_enabled', 'voting_show_results', 'show_3d',
         'design_approved_at', 'join_token', 'join_open', 'student_portal_sign', 'delivery_date', 'default_combo', 'materials',
         'objeto', 'product_details', 'combo_value', 'contract_total', 'total_words', 'delivery_business_days', 'measure_labels',
@@ -35,6 +35,7 @@ class Contract extends Model
             'price_per_unit'      => 'decimal:2',
             'sent_at'             => 'datetime',
             'signed_at'           => 'datetime',
+            'company_signed_at'   => 'datetime',
             'payment_reminder_at' => 'datetime',
             'voting_enabled'      => 'boolean',
             'voting_show_results' => 'boolean',

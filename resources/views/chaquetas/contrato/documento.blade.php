@@ -170,9 +170,11 @@
         <div class="rule"><span class="dot"></span></div>
         <div class="section-h"><span class="ix">02</span> Firmas</div>
         <div class="signs">
+            @php $firmaContratista = Setting::get('contratista_firma', ''); @endphp
             <div class="sg">
-                <div class="img"></div>
-                <div class="line"><b>{{ Setting::get('contratista_nombre', 'Nancy Lorena Gómez Muñoz') }}</b><br><span class="role">EL CONTRATISTA · CC {{ $nit }}</span></div>
+                <div class="img">@if($contract->company_signed_at && $firmaContratista)<img src="{{ $firmaContratista }}" alt="firma del contratista">@endif</div>
+                <div class="line"><b>{{ Setting::get('contratista_nombre', 'Nancy Lorena Gómez Muñoz') }}</b><br>
+                    <span class="role">EL CONTRATISTA · CC {{ $nit }} @if($contract->company_signed_at)· firmó el {{ $contract->company_signed_at->format('d/m/Y') }}@else· <span class="pending">pendiente de firma</span>@endif</span></div>
             </div>
             @forelse($contract->signers as $s)
                 <div class="sg">

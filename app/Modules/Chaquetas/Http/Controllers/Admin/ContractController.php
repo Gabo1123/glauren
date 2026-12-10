@@ -265,6 +265,22 @@ class ContractController extends Controller
         return back()->with('ok', $msg)->withFragment('firmas');
     }
 
+    public function toggleCompanySign(Contract $contract)
+    {
+        if ($contract->company_signed_at) {
+            $contract->update(['company_signed_at' => null]);
+            $msg = 'Se quitó la firma de Glauren de este contrato.';
+        } else {
+            $contract->update(['company_signed_at' => now()]);
+            $msg = 'Firmaste como Glauren el '.$contract->company_signed_at->format('d/m/Y').'.';
+            if (! \App\Modules\Chaquetas\Models\Setting::get('contratista_firma', '')) {
+                $msg .= ' Ojo: aún no has subido la imagen de la firma en Ajustes, así que en el contrato saldrá solo el nombre.';
+            }
+        }
+
+        return back()->with('ok', $msg)->withFragment('firmas');
+    }
+
     public function deleteSigner(Contract $contract, \App\Modules\Chaquetas\Models\ContractSigner $signer)
     {
         abort_unless($signer->contract_id === $contract->id, 404);

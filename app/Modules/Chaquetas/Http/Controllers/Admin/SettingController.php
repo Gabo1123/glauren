@@ -48,7 +48,12 @@ class SettingController extends Controller
             'banner_image'    => 'nullable|image|max:8192',
             'watermark_image' => 'nullable|image|max:8192',
             'pay_qr_image'    => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'contratista_firma_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
+        if ($request->hasFile('contratista_firma_image')) {
+            $fp = $request->file('contratista_firma_image')->store('firmas', 'public');
+            Setting::put('contratista_firma', Storage::disk('public')->url($fp));
+        }
         if ($request->hasFile('pay_qr_image')) {
             $qp = $request->file('pay_qr_image')->store('pagos', 'public');
             Setting::put('pay_qr', Storage::disk('public')->url($qp));
