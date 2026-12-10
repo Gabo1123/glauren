@@ -103,14 +103,18 @@
                 <input type="text" name="signed_document" value="{{ old('signed_document', $signer->signed_document ?: $signer->document) }}" required placeholder="Tu número de documento">
                 <label>Ciudad de expedición de tu cédula</label>
                 <input type="text" name="city" value="{{ old('city', $signer->city) }}" placeholder="Ej: Bogotá">
-                @if($contract->students->count())
-                <label>¿A qué estudiante representas en el contrato?</label>
-                <select name="student_id">
-                    <option value="">— Selecciona el estudiante —</option>
-                    @foreach($contract->students->sortBy('name') as $st)
-                        <option value="{{ $st->id }}" @selected((string)$signer->student_id === (string)$st->id)>{{ $st->name }}</option>
-                    @endforeach
-                </select>
+                @if($signer->student)
+                    {{-- Ya está ligado a un estudiante: se muestra fijo, no se vuelve a preguntar --}}
+                    <label>Estudiante que representas</label>
+                    <input type="text" value="{{ $signer->student->name }}" disabled style="opacity:.8">
+                @elseif($contract->students->count())
+                    <label>¿A qué estudiante representas en el contrato?</label>
+                    <select name="student_id">
+                        <option value="">— Selecciona el estudiante —</option>
+                        @foreach($contract->students->sortBy('name') as $st)
+                            <option value="{{ $st->id }}" @selected((string)$signer->student_id === (string)$st->id)>{{ $st->name }}</option>
+                        @endforeach
+                    </select>
                 @endif
                 <label>Tu firma (dibuja con el dedo o el mouse)</label>
                 <canvas id="pad"></canvas>
