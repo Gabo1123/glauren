@@ -28,7 +28,8 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="g-card__title mb-0" style="color:var(--g-gold)">Texto del contrato</div>
         <div class="d-flex gap-2">
-            <form method="POST" action="{{ route('admin.contracts.terms.reset', $contract) }}" onsubmit="return confirm('¿Regenerar el contrato con la plantilla completa (21 cláusulas)? Se reemplaza el texto actual.')">@csrf
+            @php $yaFirmaron = $contract->signers->whereNotNull('signed_at')->count() + ($contract->company_signed_at ? 1 : 0); @endphp
+            <form method="POST" action="{{ route('admin.contracts.terms.reset', $contract) }}" onsubmit="return confirm(@js($yaFirmaron ? '⚠️ ATENCIÓN: '.$yaFirmaron.' persona(s) ya firmaron este contrato. Sus FIRMAS NO se borran, pero sí cambiarás el TEXTO que ya habían firmado. ¿Regenerar de todas formas?' : '¿Regenerar el contrato con la plantilla completa (21 cláusulas)? Se reemplaza el texto actual.'))">@csrf
                 <button class="btn btn-outline-warning btn-sm"><i class="bi bi-arrow-clockwise"></i> Restaurar plantilla</button>
             </form>
             <a href="{{ route('contrato.firmar', $contract->sign_token ?? 'preview') }}" class="btn btn-outline-light btn-sm {{ $contract->sign_token ? '' : 'disabled' }}" target="_blank"><i class="bi bi-eye"></i> Vista previa</a>
