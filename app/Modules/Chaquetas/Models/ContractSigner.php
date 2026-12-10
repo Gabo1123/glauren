@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class ContractSigner extends Model
 {
     protected $fillable = [
-        'contract_id', 'name', 'role', 'phone', 'email', 'document', 'city', 'token',
+        'contract_id', 'student_id', 'name', 'role', 'phone', 'email', 'document', 'city', 'token',
         'otp', 'otp_expires', 'signed_document', 'signature_path', 'signed_at', 'sort',
     ];
 
@@ -31,6 +31,11 @@ class ContractSigner extends Model
     public function contract(): BelongsTo
     {
         return $this->belongsTo(Contract::class);
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
     }
 
     public function hasSigned(): bool

@@ -227,7 +227,44 @@ class StudentPortalController extends Controller
         $finalDesign = \App\Modules\Chaquetas\Models\ContractPhoto::where('contract_id', $student->contract_id)
             ->where('phase', 'diseno')->latest()->get();
 
-        return view('chaquetas.portal.home', compact('student', 'posts', 'classmates', 'likedIds', 'designOptions', 'myVote', 'totalDesignVotes', 'showResults', 'canVote', 'finalDesign'));
+        // Firma del acudiente desde el portal (si el admin la habilitó para este contrato)
+        $canSign = (bool) ($student->contract?->student_portal_sign);
+        $mySigner = $canSign
+            ? \App\Modules\Chaquetas\Models\ContractSigner::where('contract_id', $student->contract_id)
+                ->where('student_id', $student->id)->first()
+            : null;
+
+        return view('chaquetas.portal.home', compact('student', 'posts', 'classmates', 'likedIds', 'designOptions', 'myVote', 'totalDesignVotes', 'showResults', 'canVote', 'finalDesign', 'canSign', 'mySigner'));
+    }
+
+    /** Inicia (o retoma) la firma del acudiente de este alumno desde el portal. */
+    public function sign(Request $request)
+    {
+        $student = $this->current($request);
+        if (! $student) {
+            return redirect()->route('student.login');
+        }
+
+        $student->loadMissing('contract');
+        $contract = $student->contract;
+        if (! $contract || ! $contract->student_portal_sign) {
+            return redirect()->route('student.home');
+        }
+
+        $signer = \App\Modules\Chaquetas\Models\ContractSigner::where('contract_id', $contract->id)
+            ->where('student_id', $student->id)->first();
+
+        if (! $signer) {
+            $signer = \App\Modules\Chaquetas\Models\ContractSigner::create([
+                'contract_id' => $contract->id,
+                'student_id'  => $student->id,
+                'name'        => trim((string) $student->parent_name) ?: ('Acudiente de '.$student->name),
+                'role'        => 'Acudiente',
+                'phone'       => $student->parent_phone,
+            ]);
+        }
+
+        return redirect()->route('firmar.multi', $signer->token);
     }
 
     /** Comentar una publicación del muro. */

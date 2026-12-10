@@ -233,6 +233,19 @@
         </div>
         @endif
 
+        {{-- Firma del contrato por el acudiente (si el equipo la habilitó) --}}
+        @if(!empty($canSign))
+        <div class="card" style="border-color:rgba(233,184,63,.5);background:linear-gradient(135deg,rgba(233,184,63,.12),transparent)">
+            <div class="h2">✍️ Firma del contrato</div>
+            @if(isset($mySigner) && $mySigner && $mySigner->signed_at)
+                <p style="color:var(--ok);font-size:14px;margin:6px 0 0">✓ Tu acudiente ya firmó el contrato{{ $mySigner->signed_at ? ' el '.$mySigner->signed_at->locale('es')->isoFormat('D MMM YYYY') : '' }}. ¡Gracias!</p>
+            @else
+                <p style="color:var(--muted);font-size:14px;margin:6px 0 14px">Tu papá, mamá o acudiente puede firmar el contrato aquí mismo. Le llegará un código a su WhatsApp para confirmar y luego firma en pantalla.</p>
+                <a href="{{ route('student.sign') }}" class="btn" style="display:inline-block;text-decoration:none">✍️ Firmar el contrato</a>
+            @endif
+        </div>
+        @endif
+
         {{-- Lo que registramos de ti (medidas, apodo y bordados) --}}
         @if($student->hasMeasurements() || $student->nickname || $student->notes || $student->notes2 || $student->colors)
         <div class="card">

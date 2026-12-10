@@ -85,6 +85,7 @@ Route::prefix('estudiante')->name('student.')->group(function () {
     Route::post('/votar-diseno/{option}', [\App\Modules\Chaquetas\Http\Controllers\StudentPortalController::class, 'voteDesign'])->name('vote');
     Route::post('/publicacion/{post}/comentar', [\App\Modules\Chaquetas\Http\Controllers\StudentPortalController::class, 'comment'])->middleware('throttle:30,1')->name('comment');
     Route::get('/anuario', [\App\Modules\Chaquetas\Http\Controllers\StudentPortalController::class, 'yearbook'])->name('yearbook');
+    Route::get('/firmar-contrato', [\App\Modules\Chaquetas\Http\Controllers\StudentPortalController::class, 'sign'])->name('sign');
     Route::delete('/publicacion/{post}', [\App\Modules\Chaquetas\Http\Controllers\StudentPortalController::class, 'deletePost'])->name('post.delete');
 });
 Route::post('/promo-gratis', [\App\Modules\Chaquetas\Http\Controllers\ContactController::class, 'popup'])->name('contacto.popup');
@@ -293,6 +294,7 @@ Route::prefix('gtorres')->name('admin.')->group(function () {
         Route::put('contratos/{contract}', [ContractController::class, 'update'])->name('contracts.update');
         Route::put('contratos/{contract}/estado', [ContractController::class, 'updateStatus'])->name('contracts.status');
         Route::put('contratos/{contract}/registro-link', [ContractController::class, 'toggleJoin'])->name('contracts.join.toggle');
+        Route::put('contratos/{contract}/firma-portal', [ContractController::class, 'toggleStudentSign'])->name('contracts.studentsign.toggle');
         Route::put('contratos/{contract}/anticipo', [ContractController::class, 'deposit'])->name('contracts.deposit');
         Route::post('contratos/{contract}/anticipo/rechazar', [ContractController::class, 'rejectDeposit'])->name('contracts.deposit.reject');
         Route::put('contratos/{contract}/materiales', [ContractController::class, 'saveMaterials'])->name('contracts.materials');

@@ -683,6 +683,17 @@
     @php $signed = $contract->signers->where('signed_at','!=',null)->count(); $totalSign = $contract->signers->count(); @endphp
     <h5 class="mb-2"><i class="bi bi-pen"></i> Firmantes del contrato @if($totalSign)<span class="badge {{ $signed===$totalSign ? 'bg-success' : 'bg-warning text-dark' }}">{{ $signed }}/{{ $totalSign }} firmaron</span>@endif</h5>
     <p class="small text-secondary">Agrega los acudientes que deben firmar (papá, mamá, etc.). Cada uno recibe su <b>enlace único</b> y firma con un código por WhatsApp.</p>
+
+    <form method="POST" action="{{ route('admin.contracts.studentsign.toggle', $contract) }}" class="d-flex align-items-center gap-2 p-2 px-3 mb-3" style="background:var(--g-surface-2,#22222a);border-radius:8px">
+        @csrf @method('PUT')
+        <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="stuSign" onchange="this.form.submit()" {{ $contract->student_portal_sign ? 'checked' : '' }}>
+            <label class="form-check-label small" for="stuSign">
+                <b>Que el acudiente firme desde el portal del estudiante</b>
+                <span class="d-block text-secondary">Si lo activas, cada alumno verá en su portal un botón para que su acudiente firme. Si lo dejas apagado, solo firman los acudientes que agregues aquí con su enlace por WhatsApp.</span>
+            </label>
+        </div>
+    </form>
     @if($contract->signers->count())
     <div class="table-responsive mb-3">
         <table class="table table-sm align-middle mb-0">

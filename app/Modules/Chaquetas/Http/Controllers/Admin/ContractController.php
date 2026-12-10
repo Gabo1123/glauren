@@ -254,6 +254,17 @@ class ContractController extends Controller
         return back()->with('ok', $msg)->withFragment('alumnos');
     }
 
+    public function toggleStudentSign(Contract $contract)
+    {
+        $contract->update(['student_portal_sign' => ! $contract->student_portal_sign]);
+
+        $msg = $contract->student_portal_sign
+            ? 'Firma desde el portal ACTIVADA: cada alumno puede pedir que su acudiente firme desde su portal.'
+            : 'Firma desde el portal DESACTIVADA: solo firman los acudientes que agregues con su enlace.';
+
+        return back()->with('ok', $msg)->withFragment('firmas');
+    }
+
     public function deleteSigner(Contract $contract, \App\Modules\Chaquetas\Models\ContractSigner $signer)
     {
         abort_unless($signer->contract_id === $contract->id, 404);
