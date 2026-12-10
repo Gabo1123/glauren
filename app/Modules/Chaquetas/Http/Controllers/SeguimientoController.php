@@ -34,6 +34,38 @@ class SeguimientoController extends Controller
         return view('chaquetas.seguimiento.resultado', compact('student'));
     }
 
+    /** Inicia la firma del acudiente desde /mi-chaqueta (si el equipo la habilitó). */
+    public function sign(Request $request)
+    {
+        $data = $request->validate([
+            'document' => 'required|string|max:40',
+        ]);
+
+        $student = Student::with('contract')
+            ->where('document', trim($data['document']))
+            ->latest()->first();
+
+        if (! $student || ! $student->contract || ! $student->contract->student_portal_sign) {
+            return redirect()->route('seguimiento');
+        }
+
+        $contract = $student->contract;
+        $signer = \App\Modules\Chaquetas\Models\ContractSigner::where('contract_id', $contract->id)
+            ->where('student_id', $student->id)->first();
+
+        if (! $signer) {
+            $signer = \App\Modules\Chaquetas\Models\ContractSigner::create([
+                'contract_id' => $contract->id,
+                'student_id'  => $student->id,
+                'name'        => trim((string) $student->parent_name) ?: ('Acudiente de '.$student->name),
+                'role'        => 'Acudiente',
+                'phone'       => $student->parent_phone,
+            ]);
+        }
+
+        return redirect()->route('firmar.multi', $signer->token);
+    }
+
     /** El estudiante registra/actualiza su WhatsApp para recibir avisos del pedido. */
     public function savePhone(Request $request)
     {

@@ -53,6 +53,7 @@ Route::get('/mi-chaqueta', [SeguimientoController::class, 'index'])->name('segui
 Route::post('/mi-chaqueta', [SeguimientoController::class, 'search'])->middleware('throttle:15,1')->name('seguimiento.search');
 Route::post('/mi-chaqueta/pago', [SeguimientoController::class, 'declarePayment'])->middleware('throttle:10,10')->name('seguimiento.pay');
 Route::post('/mi-chaqueta/telefono', [SeguimientoController::class, 'savePhone'])->middleware('throttle:10,10')->name('seguimiento.phone');
+Route::post('/mi-chaqueta/firmar', [SeguimientoController::class, 'sign'])->middleware('throttle:15,10')->name('seguimiento.sign');
 Route::get('/colegios', [HomeController::class, 'colegios'])->name('colegios');
 // Encuesta de satisfacción al entregar (enlace firmado que llega por WhatsApp/correo)
 Route::get('/encuesta/{contract}', [\App\Modules\Chaquetas\Http\Controllers\SurveyController::class, 'show'])->middleware('signed')->name('encuesta.show');

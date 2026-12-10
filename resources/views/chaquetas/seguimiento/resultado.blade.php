@@ -227,6 +227,26 @@
     </div>
     @endif
 
+    {{-- Firma del contrato por el acudiente (si el equipo la habilitó) --}}
+    @if($c && $c->student_portal_sign)
+        @php
+            $miFirma = \App\Modules\Chaquetas\Models\ContractSigner::where('contract_id', $c->id)
+                ->where('student_id', $student->id)->first();
+        @endphp
+        <div class="card" style="border:2px solid var(--gold,#e9b83f)">
+            <h2>✍️ Firma del contrato</h2>
+            @if($miFirma && $miFirma->signed_at)
+                <div class="note" style="color:#1c7c3a">✓ Tu acudiente ya firmó el contrato{{ $miFirma->signed_at ? ' el '.$miFirma->signed_at->locale('es')->isoFormat('D MMM YYYY') : '' }}. ¡Gracias!</div>
+            @else
+                <p class="lead" style="margin:-6px 0 12px;font-size:13px">Tu papá, mamá o acudiente puede firmar el contrato aquí mismo. Le llegará un código a su WhatsApp para confirmar y luego firma en pantalla.</p>
+                <form method="POST" action="{{ route('seguimiento.sign') }}">@csrf
+                    <input type="hidden" name="document" value="{{ $student->document }}">
+                    <button class="btn" style="width:100%">✍️ Firmar el contrato</button>
+                </form>
+            @endif
+        </div>
+    @endif
+
     {{-- Pago --}}
     <div class="card">
         <h2>Tu pago</h2>
