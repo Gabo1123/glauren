@@ -41,22 +41,22 @@
     <div class="card p-4"><p class="text-secondary mb-0">Todavía no hay chaquetas con medidas en este contrato. Toma las medidas primero en <a href="{{ route('admin.students.measures', $contract) }}">la hoja de medidas</a>.</p></div>
 @else
 
-<div class="op-sec-title">Telas (cm)</div>
+<div class="op-sec-title">Telas (metros)</div>
 <div class="op-grid">
     <div class="op-card">
         <div class="lbl">📏 Largos de talle (suma)</div>
-        <div class="val">{{ number_format($sumTalle,1,',','.') }} <span class="u">cm</span></div>
-        <div class="sub">Suma del largo de talle de las {{ $n }} chaquetas.</div>
+        <div class="val">{{ number_format($sumTalle/100,2,',','.') }} <span class="u">m</span></div>
+        <div class="sub">Suma del largo de talle de las {{ $n }} chaquetas ({{ number_format($sumTalle,1,',','.') }} cm).</div>
     </div>
     <div class="op-card">
         <div class="lbl">🧵 Largos de manga (total)</div>
-        <div class="val">{{ number_format($totalManga,1,',','.') }} <span class="u">cm</span></div>
-        <div class="sub">{{ $n }} chaquetas × 2 mangas × {{ number_format($avgManga,1,',','.') }} cm (promedio).</div>
+        <div class="val">{{ number_format($totalManga/100,2,',','.') }} <span class="u">m</span></div>
+        <div class="sub">{{ $n }} chaquetas × 2 mangas × {{ number_format($avgManga,1,',','.') }} cm (promedio) = {{ number_format($totalManga,1,',','.') }} cm.</div>
     </div>
     <div class="op-card" style="border-color:rgba(201,165,75,.4)">
         <div class="lbl">🧶 Forro</div>
-        <div class="val" style="color:var(--g-gold)">{{ number_format($forro,1,',','.') }} <span class="u">cm</span></div>
-        <div class="sub">Mangas ({{ number_format($totalManga,1,',','.') }}) + talle ({{ number_format($sumTalle,1,',','.') }}).</div>
+        <div class="val" style="color:var(--g-gold)">{{ number_format($forro/100,2,',','.') }} <span class="u">m</span></div>
+        <div class="sub">Mangas ({{ number_format($totalManga/100,2,',','.') }} m) + talle ({{ number_format($sumTalle/100,2,',','.') }} m).</div>
     </div>
 </div>
 
