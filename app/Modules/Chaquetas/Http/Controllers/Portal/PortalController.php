@@ -149,7 +149,7 @@ class PortalController extends Controller
     {
         $school = $this->school();
         abort_unless($contract->school_id === $school->id, 403);
-        $contract->load('school', 'jacketType', 'students', 'signers', 'priceChanges');
+        $contract->load('school', 'jacketType', 'students', 'signers.student', 'priceChanges');
 
         return view('chaquetas.contrato.documento', compact('contract'));
     }

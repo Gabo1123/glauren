@@ -19,7 +19,7 @@ class SignController extends Controller
     /** Documento del contrato con diseño (para descargar en PDF). */
     public function document(string $token)
     {
-        $contract = Contract::with('school', 'signers')->where('sign_token', $token)->firstOrFail();
+        $contract = Contract::with('school', 'signers.student')->where('sign_token', $token)->firstOrFail();
 
         return view('chaquetas.contrato.documento', compact('contract'));
     }

@@ -176,11 +176,11 @@
                 <div class="line"><b>{{ Setting::get('contratista_nombre', 'Nancy Lorena Gómez Muñoz') }}</b><br>
                     <span class="role">EL CONTRATISTA · CC {{ $nit }} @if($contract->company_signed_at)· firmó el {{ $contract->company_signed_at->format('d/m/Y') }}@else· <span class="pending">pendiente de firma</span>@endif</span></div>
             </div>
-            @forelse($contract->signers as $s)
+            @forelse($contract->signers->sortByDesc('signed_at') as $s)
                 <div class="sg">
                     <div class="img">@if($s->signatureUrl())<img src="{{ $s->signatureUrl() }}" alt="firma de {{ $s->name }}">@endif</div>
-                    <div class="line"><b>{{ $s->name }}</b>@if($s->signed_document) · CC {{ $s->signed_document }}@endif<br>
-                        <span class="role">EL CONTRATANTE @if($s->signed_at)· firmó el {{ $s->signed_at->format('d/m/Y') }}@else· <span class="pending">pendiente</span>@endif</span></div>
+                    <div class="line"><b>{{ $s->name }}</b>@if($s->signed_document) · CC {{ $s->signed_document }}@endif @if($s->city)de {{ $s->city }}@endif<br>
+                        <span class="role">EL CONTRATANTE @if($s->student) (representa a {{ $s->student->name }}) @endif @if($s->signed_at)· firmó el {{ $s->signed_at->format('d/m/Y') }}@else· <span class="pending">pendiente</span>@endif</span></div>
                 </div>
             @empty
                 <div class="sg">

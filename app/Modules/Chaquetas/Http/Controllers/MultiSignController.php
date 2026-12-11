@@ -35,7 +35,7 @@ class MultiSignController extends Controller
     public function document(string $token)
     {
         $signer = $this->signer($token);
-        $contract = $signer->contract->load('school', 'signers');
+        $contract = $signer->contract->load('school', 'signers.student');
 
         return view('chaquetas.contrato.documento', compact('contract'));
     }
