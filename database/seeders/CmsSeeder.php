@@ -29,8 +29,6 @@ class CmsSeeder extends Seeder
         $menu = [
             ['label' => 'Inicio', 'url' => '/', 'sort' => 1],
             ['label' => 'Diseñar', 'url' => '/personalizar', 'sort' => 2],
-            ['label' => 'Seguimiento', 'url' => '/mi-chaqueta', 'sort' => 3],
-            ['label' => 'Colegios', 'url' => '/colegios', 'sort' => 4],
             ['label' => 'Noticias', 'url' => '/noticias', 'sort' => 5],
         ];
         foreach ($menu as $m) {

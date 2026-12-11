@@ -82,8 +82,9 @@
         <div class="tb-links" id="tbLinks">
             <button class="tb-close" type="button" aria-label="Cerrar menú" onclick="document.body.classList.remove('tb-open')">✕</button>
             @foreach($navItems as $it)
-                @php $isContact = trim((string) $it->url, '/') === 'contacto'; @endphp
-                @if($isContact) @continue @endif
+                {{-- Ocultos del menú: Contáctenos tiene su botón; Seguimiento y Colegios están en los accesos --}}
+                @php $oculto = in_array(trim((string) $it->url, '/'), ['contacto', 'mi-chaqueta', 'colegios'], true); @endphp
+                @if($oculto) @continue @endif
                 @if($it->children->count())
                     <div class="tb-dd">
                         <button type="button" class="lb">{{ $it->label }} <span class="ar">▾</span></button>

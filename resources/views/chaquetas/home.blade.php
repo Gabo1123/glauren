@@ -571,7 +571,8 @@
         <div class="navlinks" id="navLinks">
             <button class="nav-close" type="button" aria-label="Cerrar menú" onclick="document.body.classList.remove('nav-open')">✕</button>
             @foreach($nav as $it)
-                @if(trim((string) $it->url, '/') === 'contacto') @continue @endif
+                {{-- Ocultos del menú: Contáctenos tiene su botón; Seguimiento y Colegios están en los accesos --}}
+                @if(in_array(trim((string) $it->url, '/'), ['contacto', 'mi-chaqueta', 'colegios'], true)) @continue @endif
                 @if($it->children->count())
                     <div class="navdd">
                         <button type="button" class="ddlabel">{{ $it->label }} <span class="ar">▾</span></button>
