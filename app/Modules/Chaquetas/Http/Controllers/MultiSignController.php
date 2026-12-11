@@ -102,11 +102,23 @@ class MultiSignController extends Controller
             return redirect()->route('firmar.multi', $token);
         }
 
-        $data = $request->validate([
+        $rules = [
+            'signer_name'     => 'required|string|max:120',
             'signed_document' => 'required|string|max:40',
             'signature'       => 'required|string',
-            'city'            => 'nullable|string|max:80',
+            'city'            => 'required|string|max:80',
             'student_id'      => 'nullable|integer',
+        ];
+        // El estudiante que representa es obligatorio si aún no está ligado y el contrato tiene alumnos
+        if (! $signer->student_id && $signer->contract->students()->exists()) {
+            $rules['student_id'] = 'required|integer';
+        }
+        $data = $request->validate($rules, [
+            'signer_name.required'     => 'Escribe tu nombre completo.',
+            'signed_document.required' => 'Escribe tu número de cédula.',
+            'city.required'            => 'Escribe la ciudad de expedición de tu cédula.',
+            'student_id.required'      => 'Selecciona a qué estudiante representas.',
+            'signature.required'       => 'Dibuja tu firma para continuar.',
         ]);
 
         $path = $this->saveSignature($data['signature']);
@@ -115,13 +127,12 @@ class MultiSignController extends Controller
         }
 
         $update = [
+            'name'            => $data['signer_name'],
             'signed_document' => $data['signed_document'],
+            'city'            => $data['city'],
             'signature_path'  => $path,
             'signed_at'       => now(),
         ];
-        if (! empty($data['city'])) {
-            $update['city'] = $data['city'];
-        }
         // Solo aceptar un estudiante que pertenezca a este contrato
         if (! empty($data['student_id']) && $signer->contract->students()->whereKey($data['student_id'])->exists()) {
             $update['student_id'] = $data['student_id'];
