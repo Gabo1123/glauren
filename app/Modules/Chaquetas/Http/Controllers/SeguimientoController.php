@@ -50,18 +50,7 @@ class SeguimientoController extends Controller
         }
 
         $contract = $student->contract;
-        $signer = \App\Modules\Chaquetas\Models\ContractSigner::where('contract_id', $contract->id)
-            ->where('student_id', $student->id)->first();
-
-        if (! $signer) {
-            $signer = \App\Modules\Chaquetas\Models\ContractSigner::create([
-                'contract_id' => $contract->id,
-                'student_id'  => $student->id,
-                'name'        => trim((string) $student->parent_name) ?: ('Acudiente de '.$student->name),
-                'role'        => 'Acudiente',
-                'phone'       => $student->parent_phone,
-            ]);
-        }
+        $signer = \App\Modules\Chaquetas\Models\ContractSigner::findOrCreateForStudent($contract, $student);
 
         return redirect()->route('firmar.multi', $signer->token);
     }
