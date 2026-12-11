@@ -499,19 +499,22 @@ class ContractController extends Controller
                 .'<b>BUSO</b><br>Estilo: [EDITA: estilo] en tela [EDITA: tela]<br>Tela contorno: [EDITA: color]<br>Mangas: [EDITA: color]<br>Bordados — Frente: [EDITA], Espalda: [EDITA], Manga derecha: [EDITA: logo]<br>Pretina y puños: del mismo material del contorno.';
         }
 
-        // Contratantes (acudientes firmantes)
+        // Contratantes (acudientes firmantes), sin duplicar (mismo teléfono o nombre)
         $contratantes = '';
-        $firmasC = '';
         if ($c->signers->count()) {
-            foreach ($c->signers as $s) {
+            $digits = fn ($v) => preg_replace('/\D/', '', (string) $v);
+            $norm = fn ($v) => mb_strtolower(trim((string) $v));
+            $unicos = $c->signers
+                ->sortByDesc(fn ($s) => ($s->signed_at ? 1000 : 0) + ($s->signed_document ? 10 : 0) + ($s->city ? 1 : 0))
+                ->unique(fn ($s) => $digits($s->phone) !== '' ? 'p:'.$digits($s->phone) : 'n:'.$norm($s->name))
+                ->sortBy('name');
+            foreach ($unicos as $s) {
                 $doc    = e($s->signed_document ?: $s->document ?: '[EDITA: cédula]');
                 $ciudad = e($s->city ?: 'Bogotá');
                 $contratantes .= '<p>Yo <b>'.e($s->name).'</b> con cédula '.$doc.' de '.$ciudad.' en representación del Grado 11 para la promoción '.$anio.' del '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
-                $firmasC .= '<p style="margin-top:34px">_________________________________<br>Nombre: '.e($s->name).' &nbsp;&nbsp; CC: '.$doc.' de '.$ciudad.'</p>';
             }
         } else {
             $contratantes = '<p>Yo <b>[EDITA: nombre del acudiente]</b> con cédula [EDITA: cédula] de [EDITA: ciudad] en representación del Grado 11 para la promoción '.$anio.' del '.$colegio.', quien para todos los efectos del presente contrato se llamará <b>EL CONTRATANTE</b>.</p>';
-            $firmasC = '<p style="margin-top:34px">_________________________________<br>Nombre: [EDITA: nombre del acudiente] &nbsp;&nbsp; CC: [EDITA: cédula]</p>';
         }
 
         return <<<HTML
@@ -592,11 +595,7 @@ class ContractController extends Controller
 <p>El presente contrato se entiende perfeccionado con las firmas de las partes. Para constancia se suscribe el presente Contrato N.º {$numero} de manera virtual el {$fecha}, en dos copias de igual tenor y contenido.</p>
 <p>Se conviene que, en el evento en que el contrato sea firmado de manera digitalizada, bastará con una sola firma digitalizada por cada parte en el respectivo acápite de firmas, sin que ello afecte la validez del documento, actuando de buena fe y sin presión alguna.</p>
 
-<p style="margin-top:34px"><b>EL CONTRATISTA</b></p>
-<p style="margin-top:28px">_________________________________<br>Nombre: {$cNombre} &nbsp;&nbsp; CC: {$cNit} de Bogotá</p>
-
-<p style="margin-top:28px"><b>EL CONTRATANTE</b></p>
-{$firmasC}
+<p style="margin-top:24px">Las firmas de <b>EL CONTRATISTA</b> y de cada <b>CONTRATANTE</b> (acudiente), con su número de cédula, ciudad de expedición y la fecha de firma, se registran en el <b>acápite de firmas</b> de este documento.</p>
 HTML;
     }
 
