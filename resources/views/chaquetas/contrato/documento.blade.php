@@ -10,6 +10,8 @@
     $mail    = Setting::get('contact_email', 'glaurenz@chaquetasdeprom.com');
     $phone   = Setting::get('contact_whatsapp', '3021106592');
     $isSigned = $contract->contract_status === 'firmado';
+    $allSigned = $contract->allSigned();
+    $pendByName = $contract->signers->whereNull('signed_at')->count();
     $money = fn($v)=> $v ? '$'.number_format((float)$v,0,',','.') : null;
     $vCombo = $money($contract->combo_value ?: $contract->price_per_unit);
     $vTotal = $money($contract->contract_total);
@@ -112,7 +114,12 @@
 </head>
 <body>
 <div class="bar">
-    <button class="btn" onclick="window.print()">🖨️ Descargar PDF / Imprimir</button>
+    @if($allSigned)
+        <button class="btn" onclick="window.print()">🖨️ Descargar PDF / Imprimir</button>
+    @else
+        <button class="btn" disabled style="opacity:.5;cursor:not-allowed" title="Disponible cuando todos firmen">🔒 Descargar PDF</button>
+        <span style="font-size:13px;color:#8a6d1a;background:#fff6dd;border:1px solid #eacf85;border-radius:6px;padding:6px 10px">⏳ El PDF se podrá descargar cuando <b>todos</b> firmen@if($pendByName) (faltan {{ $pendByName }})@endif.</span>
+    @endif
     <a class="btn ghost" href="{{ url()->previous() }}">← Volver</a>
 </div>
 
@@ -195,6 +202,6 @@
     <div class="foot">Documento generado por <b>{{ $brand }}</b> · Contrato {{ $contract->code }} · {{ $isSigned ? 'Firmado el '.optional($contract->signed_at)->format('d/m/Y') : 'Pendiente de firma' }}</div>
 </div>
 
-@if(request()->boolean('print'))<script>window.addEventListener('load',function(){ setTimeout(function(){ window.print(); }, 500); });</script>@endif
+@if(request()->boolean('print') && $allSigned)<script>window.addEventListener('load',function(){ setTimeout(function(){ window.print(); }, 500); });</script>@endif
 </body>
 </html>
