@@ -732,6 +732,23 @@
     @endif
 
     @if($contract->signers->count())
+    @php
+        // Posibles duplicados: mismo teléfono (o nombre) en más de un firmante
+        $dupGroups = $contract->signers->groupBy(function($s){
+            $p = preg_replace('/\D/','',(string)$s->phone);
+            return $p !== '' ? 'p:'.$p : 'n:'.mb_strtolower(trim((string)$s->name));
+        })->filter(fn($g)=>$g->count() > 1);
+        $dupCount = $dupGroups->sum(fn($g)=>$g->count() - 1);
+    @endphp
+    @if($dupCount > 0)
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 alert alert-warning py-2 px-3 mb-2">
+        <span class="small"><i class="bi bi-exclamation-triangle"></i> Hay <b>{{ $dupCount }}</b> firmante(s) repetido(s) (mismo teléfono o nombre).</span>
+        <form method="POST" action="{{ route('admin.contracts.signers.dedupe', $contract) }}" onsubmit="return confirm('Se unirán los firmantes repetidos (mismo teléfono o nombre). Las firmas NO se borran: se conserva el que ya firmó o el más completo. ¿Continuar?')">
+            @csrf
+            <button class="btn btn-sm btn-warning"><i class="bi bi-magnet"></i> Unir duplicados</button>
+        </form>
+    </div>
+    @endif
     <div class="table-responsive mb-3">
         <table class="table table-sm align-middle mb-0">
             <thead><tr><th>Nombre</th><th>Cédula</th><th>Ciudad</th><th>Representa a</th><th>Rol</th><th>WhatsApp</th><th>Estado</th><th class="text-end">Enlace</th></tr></thead>

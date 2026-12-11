@@ -265,6 +265,54 @@ class ContractController extends Controller
         return back()->with('ok', $msg)->withFragment('firmas');
     }
 
+    public function dedupeSigners(Contract $contract)
+    {
+        $digits = fn ($v) => preg_replace('/\D/', '', (string) $v);
+        $norm = fn ($v) => mb_strtolower(trim((string) $v));
+
+        $signers = $contract->signers()->get();
+        $groups = $signers->groupBy(function ($s) use ($digits, $norm) {
+            $p = $digits($s->phone);
+
+            return $p !== '' ? 'p:'.$p : 'n:'.$norm($s->name);
+        });
+
+        $borrados = 0;
+        foreach ($groups as $grp) {
+            if ($grp->count() < 2) {
+                continue;
+            }
+            // El "mejor" se queda: firmado > ligado a estudiante > con cédula > con ciudad
+            $best = $grp->sortByDesc(function ($s) {
+                return ($s->signed_at ? 1000 : 0) + ($s->student_id ? 100 : 0) + ($s->signed_document ? 10 : 0) + ($s->city ? 1 : 0);
+            })->first();
+
+            foreach ($grp as $s) {
+                if ($s->id === $best->id) {
+                    continue;
+                }
+                if ($s->signed_at) {
+                    continue; // nunca borrar un firmante que ya firmó
+                }
+                if ($s->student_id && $s->student_id !== $best->student_id) {
+                    continue; // representa a otro alumno: no es duplicado
+                }
+                // Si el que se queda no tiene estudiante y el duplicado sí, se lo pasamos
+                if (! $best->student_id && $s->student_id) {
+                    $best->update(['student_id' => $s->student_id]);
+                }
+                $s->delete();
+                $borrados++;
+            }
+        }
+
+        $msg = $borrados
+            ? "Se unieron {$borrados} firmante(s) duplicado(s). Se conservaron las firmas."
+            : 'No se encontraron duplicados por teléfono o nombre.';
+
+        return back()->with('ok', $msg)->withFragment('firmas');
+    }
+
     public function toggleCompanySign(Contract $contract)
     {
         if ($contract->company_signed_at) {
