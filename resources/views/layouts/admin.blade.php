@@ -109,7 +109,6 @@
                 <a href="{{ route('admin.testimonials.index') }}" class="{{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}"><i class="bi bi-chat-quote"></i> Testimonios</a>
                 <a href="{{ route('admin.pages.index') }}" class="{{ request()->routeIs('admin.pages.*') ? 'active' : '' }}"><i class="bi bi-file-earmark-text"></i> Páginas</a>
                 <a href="{{ route('admin.posts.index') }}" class="{{ request()->routeIs('admin.posts.*') ? 'active' : '' }}"><i class="bi bi-newspaper"></i> Noticias</a>
-                <a href="{{ route('admin.ranking.index') }}" class="{{ request()->routeIs('admin.ranking.*') ? 'active' : '' }}"><i class="bi bi-trophy"></i> Ranking colegios</a>
                 <a href="{{ route('admin.seo.index') }}" class="{{ request()->routeIs('admin.seo.*') || request()->routeIs('admin.faqs.*') ? 'active' : '' }}"><i class="bi bi-search"></i> SEO y FAQ</a>
             </div>
 

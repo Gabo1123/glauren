@@ -150,25 +150,49 @@
     .nav-contact.active::before{display:none}
     /* Submenú desplegable */
     .navdd{position:relative}
-    .navdd > .ddlabel{cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:var(--paper);padding:8px 14px;font-family:'Big Shoulders Display',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:16px}
+    .navdd > .ddlabel{cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--paper);padding:8px 14px;font-family:'Big Shoulders Display',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:16px;background:none;border:none;border-radius:8px}
+    .navdd > .ddlabel .ar{font-size:.62em;transition:transform .2s}
+    .navdd.open > .ddlabel .ar{transform:rotate(180deg)}
     .navdd:hover > .ddlabel{color:var(--gold)}
-    .navdd .ddmenu{position:absolute;top:100%;left:0;background:var(--ink-2);border:2px solid #000;border-radius:8px;min-width:250px;padding:6px;display:none;flex-direction:column;box-shadow:6px 6px 0 #000;z-index:65}
-    .navdd:hover .ddmenu{display:flex}
-    .navdd.auth > .ddlabel{border:2px solid rgba(233,184,63,.5);border-radius:8px;color:var(--gold);margin-left:2px}
-    .navdd.auth:hover > .ddlabel{background:rgba(233,184,63,.12)}
-    .navdd .ddmenu a{padding:10px 12px;border-radius:6px;font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0;color:var(--paper)}
+    .navdd .ddmenu{position:absolute;top:calc(100% + 6px);left:0;background:var(--ink-2);border:2px solid #000;border-radius:12px;min-width:260px;padding:8px;display:none;flex-direction:column;gap:2px;box-shadow:6px 6px 0 #000;z-index:65}
+    .navdd:hover .ddmenu,.navdd.open .ddmenu{display:flex}
+    .navdd .ddmenu a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:8px;font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0;color:var(--paper)}
     .navdd .ddmenu a:hover{background:rgba(233,184,63,.12);color:var(--gold)}
-    .navtoggle{display:none;background:var(--gold);border:2px solid #000;color:#1c1503;width:44px;height:44px;border-radius:4px;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #000;line-height:1}
+    /* Accesos premium */
+    .navdd.auth{margin-left:2px}
+    .navdd.auth > .ddlabel{border:2px solid rgba(233,184,63,.5);border-radius:8px;color:var(--gold)}
+    .navdd.auth.open > .ddlabel,.navdd.auth:hover > .ddlabel{background:rgba(233,184,63,.12)}
+    .navdd.auth .ddmenu{min-width:280px}
+    .navdd.auth .ddmenu .mhd{font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:#8a8a97;padding:6px 10px 4px}
+    .navdd.auth .ddmenu a.prim{background:var(--gold);color:#1c1503;border:2px solid #000;box-shadow:3px 3px 0 #000;margin:2px 0 4px}
+    .navdd.auth .ddmenu a.prim:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 #000;background:var(--gold);color:#1c1503}
+    .navdd.auth .ddmenu a .ic{font-size:18px;width:26px;text-align:center;flex:none}
+    .navdd.auth .ddmenu a .tx{display:flex;flex-direction:column;line-height:1.25}
+    .navdd.auth .ddmenu a .tx b{font-weight:800}
+    .navdd.auth .ddmenu a .tx small{font-weight:500;color:#8a8a97;font-size:12px}
+    .navdd.auth .ddmenu a.prim .tx small{color:#6a560f}
+    .navtoggle{display:none;background:var(--gold);border:2px solid #000;color:#1c1503;width:46px;height:46px;border-radius:6px;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #000;line-height:1}
+    .nav-close{display:none}
+    .nav-backdrop{display:none}
     @media(max-width:900px){
-        .navlinks{position:fixed;top:0;right:0;bottom:0;width:min(82vw,320px);flex-direction:column;align-items:stretch;gap:4px;background:var(--ink-2);border-left:2px solid #000;padding:84px 20px 30px;transform:translateX(100%);transition:transform .3s;z-index:70;font-size:22px;overflow-y:auto}
+        .navlinks{position:fixed;top:0;right:0;bottom:0;width:min(86vw,340px);flex-direction:column;align-items:stretch;gap:2px;background:var(--ink-2);border-left:2px solid #000;padding:74px 18px 32px;transform:translateX(106%);transition:transform .28s ease;z-index:75;font-size:18px;overflow-y:auto;overscroll-behavior:contain}
+        body.nav-open{overflow:hidden}
         body.nav-open .navlinks{transform:translateX(0)}
-        .navlinks a{padding:12px 14px}
-        .nav-cta{margin-left:0;justify-content:center;margin-top:6px}
-        .nav-sep{width:100%;height:1px;margin:8px 0}
+        .nav-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .28s;z-index:74}
+        body.nav-open .nav-backdrop{opacity:1;pointer-events:auto}
+        .navlinks a{padding:13px 14px}
+        .nav-cta{margin-left:0;justify-content:center;margin-top:10px}
+        .nav-sep{width:100%;height:1px;margin:10px 0}
         .nav-contact{justify-content:center;margin-top:2px}
         .navtoggle{display:grid;place-items:center;z-index:80}
-        .navdd .ddmenu{position:static;display:flex;border:none;box-shadow:none;background:transparent;padding:0 0 0 12px;min-width:0}
-        .navdd > .ddlabel{font-size:20px;padding:12px 14px 4px}
+        .navdd{border-bottom:1px solid rgba(244,239,227,.08)}
+        .navdd > .ddlabel{width:100%;justify-content:space-between;font-size:19px;padding:14px 14px}
+        .navdd .ddmenu{position:static;display:none;border:none;box-shadow:none;background:transparent;padding:0 0 10px 10px;min-width:0}
+        .navdd:hover .ddmenu{display:none}
+        .navdd.open .ddmenu{display:flex}
+        .navdd.auth > .ddlabel{border:none;border-radius:0}
+        .navdd.auth .ddmenu a.prim{box-shadow:none}
+        .nav-close{display:grid;place-items:center;position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:8px;background:none;border:2px solid rgba(244,239,227,.2);color:var(--paper);font-size:20px;cursor:pointer;z-index:80}
     }
 
     /* HERO */
@@ -543,12 +567,14 @@
                 <span><span class="wm">{{ \App\Modules\Chaquetas\Support\Brand::name() }}</span><span class="tg">Chaquetas de prom</span></span>
             @endif
         </a>
+        <div class="nav-backdrop" onclick="document.body.classList.remove('nav-open')"></div>
         <div class="navlinks" id="navLinks">
+            <button class="nav-close" type="button" aria-label="Cerrar menú" onclick="document.body.classList.remove('nav-open')">✕</button>
             @foreach($nav as $it)
                 @if(trim((string) $it->url, '/') === 'contacto') @continue @endif
                 @if($it->children->count())
                     <div class="navdd">
-                        <span class="ddlabel">{{ $it->label }} <span style="font-size:.7em">▾</span></span>
+                        <button type="button" class="ddlabel">{{ $it->label }} <span class="ar">▾</span></button>
                         <div class="ddmenu">
                             @foreach($it->children as $ch)<a href="{{ $ch->url }}">{{ $ch->label }}</a>@endforeach
                         </div>
@@ -560,17 +586,18 @@
 
             {{-- Accesos: Colegio y Estudiante --}}
             <div class="navdd auth">
-                <span class="ddlabel">🏫 Colegio <span style="font-size:.7em">▾</span></span>
+                <button type="button" class="ddlabel">🏫 Colegio <span class="ar">▾</span></button>
                 <div class="ddmenu">
-                    <a href="{{ route('portal.login') }}">🔑 Entrar al portal del colegio</a>
-                    <a href="{{ route('colegios') }}">ℹ️ ¿Cómo funciona para colegios?</a>
+                    <div class="mhd">Portal del colegio</div>
+                    <a class="prim" href="{{ route('portal.login') }}"><span class="ic">🔑</span><span class="tx"><b>Entrar al portal</b><small>Avance, pagos y diseño del curso</small></span></a>
+                    <a href="{{ route('colegios') }}"><span class="ic">ℹ️</span><span class="tx"><b>¿Cómo funciona?</b><small>Para colegios y cursos</small></span></a>
                 </div>
             </div>
             <div class="navdd auth">
-                <span class="ddlabel">🎓 Estudiante <span style="font-size:.7em">▾</span></span>
+                <button type="button" class="ddlabel">🎓 Estudiante <span class="ar">▾</span></button>
                 <div class="ddmenu">
-                    <a href="{{ route('student.login') }}">🔑 Entrar a mi portal</a>
-                    <a href="{{ route('seguimiento') }}">👕 Seguir mi chaqueta</a>
+                    <div class="mhd">Portal del estudiante</div>
+                    <a class="prim" href="{{ route('student.login') }}"><span class="ic">🔑</span><span class="tx"><b>Entrar a mi portal</b><small>Tu perfil, el muro y tu chaqueta</small></span></a>
                 </div>
             </div>
 
@@ -578,7 +605,7 @@
             <a href="{{ route('contacto') }}" class="nav-contact {{ request()->routeIs('contacto') ? 'active' : '' }}">✉️ Contáctenos</a>
             <a href="{{ route('personalizar') }}" class="nav-cta">Diseña la tuya →</a>
         </div>
-        <button class="navtoggle" id="navToggle" aria-label="Abrir menú" onclick="document.body.classList.toggle('nav-open')">☰</button>
+        <button class="navtoggle" id="navToggle" type="button" aria-label="Abrir menú" onclick="document.body.classList.toggle('nav-open')">☰</button>
     </nav>
 </header>
 
@@ -1259,6 +1286,18 @@
     window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
     // cerrar menú móvil al tocar un enlace
     document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('nav-open')));
+    // desplegables: abrir/cerrar al tocar (desktop + móvil)
+    document.querySelectorAll('header .navdd > .ddlabel').forEach(function(lb){
+        lb.addEventListener('click',function(e){
+            e.preventDefault(); e.stopPropagation();
+            var dd=lb.parentElement, abierto=dd.classList.contains('open');
+            document.querySelectorAll('header .navdd.open').forEach(function(o){o.classList.remove('open');});
+            if(!abierto) dd.classList.add('open');
+        });
+    });
+    document.addEventListener('click',function(e){
+        if(!e.target.closest('.navdd')) document.querySelectorAll('header .navdd.open').forEach(function(o){o.classList.remove('open');});
+    });
     // Colegios: ver todos / ver menos (móvil)
     (function(){ var t=document.getElementById('logosToggle'), l=document.getElementById('trustedLogos'); if(!t||!l) return;
         t.addEventListener('click',function(){ var exp=l.classList.toggle('expanded'); l.classList.toggle('collapsed',!exp); t.textContent = exp ? 'Ver menos ↑' : 'Ver todos ('+l.children.length+') ↓'; }); })();

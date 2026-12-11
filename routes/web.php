@@ -104,9 +104,8 @@ Route::get('/cotizacion/{token}', [\App\Modules\Chaquetas\Http\Controllers\Quote
 Route::post('/lead', [LeadController::class, 'store'])->name('lead.store');
 
 // CMS público
-Route::get('/ranking', [\App\Modules\Chaquetas\Http\Controllers\RankingController::class, 'index'])->name('ranking');
-Route::post('/ranking', [\App\Modules\Chaquetas\Http\Controllers\RankingController::class, 'store'])->name('ranking.store');
-Route::post('/ranking/{entry}/votar', [\App\Modules\Chaquetas\Http\Controllers\RankingController::class, 'vote'])->name('ranking.vote');
+// Ranking de colegios retirado del sitio (ya no se usa).
+Route::redirect('/ranking', '/', 301);
 
 Route::get('/noticias', [NewsController::class, 'index'])->name('news.index');
 Route::get('/noticias/{slug}', [NewsController::class, 'show'])->name('news.show');
@@ -414,11 +413,6 @@ Route::prefix('gtorres')->name('admin.')->group(function () {
         Route::put('noticias/{post}', [AdminPostController::class, 'update'])->name('posts.update');
         Route::delete('noticias/{post}', [AdminPostController::class, 'destroy'])->name('posts.destroy');
 
-        // Ranking de colegios (moderación)
-        Route::get('ranking', [\App\Modules\Chaquetas\Http\Controllers\Admin\RankingController::class, 'index'])->name('ranking.index');
-        Route::put('ranking/{entry}', [\App\Modules\Chaquetas\Http\Controllers\Admin\RankingController::class, 'update'])->name('ranking.update');
-        Route::post('ranking/{entry}/visibilidad', [\App\Modules\Chaquetas\Http\Controllers\Admin\RankingController::class, 'toggle'])->name('ranking.toggle');
-        Route::delete('ranking/{entry}', [\App\Modules\Chaquetas\Http\Controllers\Admin\RankingController::class, 'destroy'])->name('ranking.destroy');
 
         // Pagos por aprobar (comprobantes de estudiantes)
         Route::get('pagos-aprobar', [PaymentApprovalController::class, 'index'])->name('approvals.index');
