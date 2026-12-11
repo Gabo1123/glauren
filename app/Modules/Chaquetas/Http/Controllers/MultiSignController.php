@@ -139,8 +139,13 @@ class MultiSignController extends Controller
         }
         $signer->update($update);
 
+        // Regenera el texto del contrato con los datos actuales (cédula, ciudad, contratantes sin duplicar)
+        $contract = $signer->contract->fresh('school', 'signers', 'students');
+        if ($contract->terms) {
+            $contract->update(['terms' => $contract->buildTerms()]);
+        }
+
         // Si ya firmaron todos, marca el contrato como firmado
-        $contract = $signer->contract->fresh('signers');
         if ($contract->allSigned()) {
             $first = $contract->signers->firstWhere('signed_at', '!=', null);
             $contract->update([
